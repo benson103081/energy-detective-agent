@@ -1,69 +1,62 @@
-# 作業規範與交付核對
+# 期末專題規範與繳交核對
 
-狀態分為「文件已提供」「規劃待執行」「待組員填寫」。Proposal 與 Final Handover 是不同階段；沒有實驗結果不應填上虛構數字，也不應把期末影片要求誤當 Proposal 已完成項目。
+**第 3 組　｜　Energy Detective：建築用電異常調查 AI Agent**
+
+## A–Z 是否要逐項寫成標題？
+
+本次提供的規範建議用六個環節組織摘要，沒有逐字標記每個字母的要求。本案將動機、限制、方案、方法、實驗與發現連成六段，提案只寫預期成果。正文以場景、證據、設計及結果串接，另備頁碼索引供檢查。系統模組和偽碼的編號依明文要求保留。
+
+簡表所列「20 頁、10 分鐘」另有較明確的「超過 20 頁、超過 10 分鐘」條文。期末版本為 23 頁和 12 分鐘，排除封面與末頁仍有 21 頁內容。影片包含 90 秒操作示範。
+
+## 交付格式
+
+規範第 3 頁分列提案與期末交付項目，沒有要求同一份文件同時匯出 Word、PDF、PPTX 和 HTML。期末繳交區只列 [Final.pptx](../deliverables/Final.pptx)、[Report.pdf](../deliverables/Report.pdf)、[Final.mp4](../deliverables/Final.mp4) 和提案的 [Word](../deliverables/Proposal.docx) 與 [PDF](../deliverables/Proposal.pdf)。另需提供 GitHub 和 YouTube 連結。
+
+交付 ZIP 第一層有 5 份成果與 1 個「專案程式與文件」資料夾。其中的 `README.md` 提供操作方式和檔案索引，`DESIGN.md` 說明系統設計。檔案上的中文名稱與編號僅供辨識，兩種提案格式共用 04。
+
+提案階段另需簡報。完整建置後可在 `.media/review/Proposal.pptx` 取得該版本。下表如列提案簡報及逐字稿頁碼，均指本機建置的校稿資料。期末使用的操作畫面已內嵌於 Final.pptx 與 Final.mp4，互動程式入口為 [Demo.html](../Demo.html)。
+
+## 課程依據與解讀
+
+| 本機課程材料 | 讀到的要求 | 本組採用方式 |
+|---|---|---|
+| DIC3／期末專題提案作業規範.pdf，頁 1–2 | AI Agent、領域知識、資料分析及實際問題。摘要建議 A–F。緒論另列引題、背景、問題、限制、創新與貢獻 | 白皮書第 2 頁用六個自然段落交代研究。第 3–4 頁說明問題、限制、方法差異、貢獻與檢驗方式。 |
+| 同檔頁 2–3 | 八欄文獻比較、五思維、三爭點、十題、架構圖、流程圖、有行號偽碼 | 正文第 4–10 頁，提案附錄第 14–16 頁、白皮書附錄第 17–19 頁，提案簡報第 6–21 頁 |
+| 同檔頁 3–4 | 提案文件、PPT、GitHub、DESIGN。期末程式與資料、README、DESIGN、超過 20 頁簡報、超過 10 分鐘 YouTube 簡報及 Demo、實驗與結論 | 下表分列本機成果和需對外發布的項目 |
+| DIC3／A2Z outline example.pdf，第 1 頁 | Abstract A–F、Introduction G–L、Related Work M–O、Proposed Scheme PA–PM、Simulation Q–V、Conclusion W–Z | [38 項對照表](A2Z.md)。此為查核工具，完整推導見技術白皮書 |
+| DIC3／DIC3.md 開頭 1–5 點 | OpenSpec、摘要、五核心、三取捨、十細節、設計轉工作流程及緒論與文獻重構 | [工作流程](../openspec/README.md) 及白皮書第 2–10、19、23–24 頁 |
+| DIC3／DIC3.md 課堂第一段 | 依架構與專題規則解析提案，另做 A4 橫式、具編號的資訊圖表 | [白皮書第 23–24 頁](../deliverables/Report.pdf#page=23)對照本組提案和實作。[第 25 頁資訊圖表](../deliverables/Report.pdf#page=25)分六區呈現本組計算與結果 |
+| DIC3／DietSense Word、簡報與解析範例 | 示範摘要、問題、八模組與技術表示 | 僅參考組織方法，本案不沿用其他專題的數據或目標 |
+| DIC5／ChatGPT-深度學習成功路徑十大排行-20261209-1149.pdf，頁 129–135 | 第 129 頁提示有 Article Summary Table 與資訊圖。後文為對話中的 LabSteward 範例，包含 4 × 5 SWOT | 採作補充示例。[A4 資訊圖](../deliverables/Report.pdf#page=25)見白皮書第 25 頁，SWOT 見報告第 4 頁。未把範例當成正式新增評分項 |
+| HW1 教學圖、HW2 作業截圖 1–2、DIC1 與 DIC2 說明 | HW1 重視 GitHub、測試與說明。HW2 要求 CRISP-DM、來源、特徵選擇與評估。未見本案 A–Z 的其他定義 | 採用可執行與來源可追查原則。HW2 的對話 PDF、NotebookLM 摘要、命名方式只適用該次作業 |
+| Quiz1／2022 教學大綱第 3 頁 | 舊版有教案、程式、影片、引用、RAR 命名與兩人組敘述 | 白皮書附教案。未據舊規定更動既有四人名單或宣稱 RAR 為本次必繳 |
 
 ## Proposal 評分對照
 
-| 評分項目 | 比例 | 可檢查內容 | 位置 |
-|---|---|---|---|
-| Introduction | 20% | 摘要 A–F、緒論 G–L、2026 IEA 動機、使用者、問題、創新與可否證研究問題 | Proposal 第 1、2 章及第 5 章實驗協議 |
-| Related Work | 20% | 5 篇 AI＋5 份領域來源；各表含 Ref/Year/Problem/AI Method/Domain Knowledge/Dataset/Findings/Limitation；研究缺口 | Proposal 第 3、6 章 |
-| Deep Research | 20% | 五種思維的意義／證據／設計；三個爭論的正反證據／共識邊界／未解問題；十題與判讀要點 | Proposal 第 4 章 |
-| Agent 與 Architecture | 20% | ①–⑧、模組責任、工具契約、觀察後決策、輸入輸出例 | Proposal 第 5 章、DESIGN.md |
-| Flowchart＋Pseudocode＋可行性 | 15% | 分支、循環、失敗與補問；有行號演算法；資料切分、三組對照、成本與時程 | Proposal 第 5 章 |
-| GitHub＋DESIGN.md＋完整度 | 5% | 正式 repo、可重建文件、設計／程式對應、提交檔案 | README、DESIGN、scripts、deliverables |
+比例是原規範對提案的配分，並非自評得分。提案占課程 10%。
 
-上述是內容對照，不是教師評分或滿分保證。組員仍須能口頭說明來源、設計及驗證方式。
+| 原項目 | 配分 | 核對位置 |
+|---|---:|---|
+| Introduction | 20% | 提案第 2–3 頁。IEA 年增量、管理者問題及三個可否證的 RQ |
+| Related Work | 20% | 第 4、14–15、18 頁。五篇 AI、五份領域來源、八欄表、SWOT、缺口與原始連結 |
+| Deep Research | 20% | 第 5–6、16 頁。每項思維有證據和設計影響，爭議列正反與未解，十題附判讀依據 |
+| Agent 與架構 | 20% | 第 7–8 頁。①–⑧、工具條件與回饋箭頭 |
+| 流程、偽碼與可行性 | 15% | 第 8–12、17 頁。19 行演算法、停止分支、算例、推導、時間切分與時程 |
+| GitHub、DESIGN 與完整度 | 5% | [GitHub 倉庫](https://github.com/benson103081/energy-detective-agent)、[實作設計](../DESIGN.md)、[README](../README.md) |
 
-## Proposal 繳交前
+## Final Handover
 
-- [x] Proposal 文件：Abstract、Introduction、Related Work、Deep Research、Proposed Scheme、References。
-- [x] 可編輯 DOCX 與 PPTX、HTML 與簡報 PDF 閱讀版。
-- [x] 建立正式 GitHub Repository 與 DESIGN.md。
-- [x] 區分實際來源結果、設計假設、教學合成例及預期成果。
-- [x] 提供文獻原始連結、來源到設計的對應、人工評分與失敗案例規格。
-- [x] 四位組員姓名與學號已填入，依學號遞增排序：侯如蓁、蔡奇勳、施秉榕、陳睿彪。
-- [ ] 由組員填寫分工與實際截止日期；目前未提供，不能代填。
-- [ ] 在繳交電腦以 Word／PowerPoint 開啟檢查分頁及字型，試講並確認教師要求的命名方式。
-
-## Final Handover 待完成
-
-| 項目 | 必須提供的實物／證據 | 目前狀態 |
+| 項目 | 本機證據 | 狀態 |
 |---|---|---|
-| Source Code | 真正執行的工具、Agent、CLI、鎖定依賴與測試 | 規劃待執行 |
-| Data | 固定上游 commit、下載程序、授權、hash、欄位字典、選樣紀錄 | 來源已提供；資料處理待執行 |
-| README | 全新環境可照做的安裝、執行、Demo、故障排除 | 文件建置可執行；Agent 指令仍為預定 |
-| DESIGN | 已實作模組、真實資料流、模型設定、結果、限制及程式位置 | Proposal 設計已提供，須隨實作更新 |
-| Experiments | 原始輸出、評分表、比較圖表、失敗案例及可重現命令 | 協議已提供；實驗待執行 |
-| Final PPT | 超過 20 頁，含真實方法、結果、比較、結論 | Proposal PPT 不等於 Final PPT |
-| Final Video | YouTube 簡報＋可運作 Demo，實際片長超過 10 分鐘 | 尚未錄製／上傳 |
-| Conclusion | 貢獻、限制、Future Work；結論受結果支持 | 預期貢獻已提供；實證結論待執行 |
+| 程式、資料、安裝與測試 | 根目錄 Python、[資料字典](../DESIGN.md)、results、download.py、test_project.py | 可離線執行測試。原始 CSV 採固定來源與雜湊 |
+| 技術白皮書 | [Report.pdf](../deliverables/Report.pdf) | 共 25 頁。正文 1–16 頁、佐證與來源 17–22 頁、DIC3 專題解析 23–24 頁、橫式資訊圖表 25 頁 |
+| Final PPT | [Final.pptx](../deliverables/Final.pptx)，第 12 頁嵌入展示 | 23 頁，超過 20 頁 |
+| 完整簡報與 Demo | [Final.mp4](../deliverables/Final.mp4) 內含中文字幕。逐頁講稿見簡報備忘稿 | 本機 12 分鐘，05:15–06:45 為操作展示。YouTube 仍須發布 |
+| 實驗 | [詳表](../results/REPORT.md)、白皮書第 11–15、20 頁 | 主分析、探索與複驗分列 |
+| 結論 | [報告](../deliverables/Report.pdf) 第 16 頁、期末簡報第 22 頁 | 交代可用範圍、反例、限制及後續驗證 |
+| 交接教案 | [報告第 21 頁](../deliverables/Report.pdf#page=21)、簡報第 12 頁和備忘稿 | 含操作指引和展示備案 |
+| 對外提交 | 既有 GitHub、YouTube、課程平台 | [專案倉庫](https://github.com/benson103081/energy-detective-agent)提供程式、成果與重現方式。另需發布 YouTube 影片並在課程平台繳交連結 |
 
-## 四週工作與交接
+本機材料未提供本學期的截止日、指定壓縮檔名或組內分工，這些欄位均未代填。AI 協作和限制見白皮書第 16 頁。正式繳交時請確定授課者能讀取 GitHub 與 YouTube，並核對組別。
 
-| 週次 | 工作 | 驗收實物 | 建議角色（待組員認領） |
-|---|---|---|---|
-| 1 | 資料版本、欄位、品質、時區與選樣 | manifest＋品質報告＋固定時間切分 | 資料負責人 |
-| 2 | B0/B1、校準、事件、合成注入 | 分析測試＋可重跑數值結果 | 分析負責人 |
-| 3 | LLM 需求／計畫、規則、證據驗證與模板 | 十個案例 fixture＋執行紀錄 | Agent 負責人 |
-| 4 | 三組比較、雙人審閱、結果整理、錄影 | metrics＋評分表＋Final PPT＋YouTube 連結 | 驗證與整合負責人 |
-
-角色可由同一人兼任；人工審閱若無法安排兩人，應如實揭露。外部 API 不可用時先完成確定性工具與模板，LLM 指標保留待測，不用 mock 回應冒充真實 Agent 實驗。
-
-## AI 使用揭露與口試準備
-
-本次文件修訂使用 AI 協助整理作業對照、研究問題、文獻摘要、設計契約、實驗協議及文件建置程式。正式提交前，組員應逐項查原始來源、能重算合成例、說明每個工具與停止條件，並記錄實際使用工具及人工查核工作。不可把 AI 草稿直接當成實驗結果或親自執行的使用者訪談。
-
-建議準備三段口頭操作：解釋同星期／小時基準；展示天氣缺漏時為何仍能分析用電；從報告中的數字回查證據、原始資料位置與程式計算。十個深度問題的判讀要點見 Proposal 第 4 章。
-
-## DIC3 專用對照
-
-| 課堂要求 | 本次交付 |
-|---|---|
-| 安裝 OpenSpec、理解 SDD | OpenSpec 2.0.0；openspec/README.md |
-| A–F、五核心、三取捨、十細節 | Proposal 第1、4章及實驗協議 |
-| design.md 轉工作流程 | openspec/changes/energy-investigation-workflow/，DESIGN.md 對照表 |
-| Introduction refactor | Proposal 第2章 G–L |
-| Related Work refactor | Proposal 第3章 M–O；保留5篇AI及5份領域文獻比較 |
-
-目前僅完成提案與規格，非應用程式或實驗；嚴格格式驗證結果見 openspec/validation.txt。
+[本機驗收紀錄](verification.md)記載文件、影音與實際解壓測試。[影片繳交說明](video.md)附上片名、時間章節、研究摘要與資料來源。

@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.docx binary
+*.pptx binary
+*.pdf binary
+*.png binary
+*.mp4 binary
+
+# Preserve the archived experiment inputs and upstream license byte for byte.
+results/*.json -text
+results/LICENSE -text

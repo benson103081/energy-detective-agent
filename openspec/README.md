@@ -1,21 +1,11 @@
-# Energy Detective OpenSpec 工作流程
+# Energy Detective　OpenSpec 工作流程
 
-目前是 Proposal 階段。`changes/energy-investigation-workflow/` 為待實作能力，尚未封存；`specs/` 尚無已完成系統規格。
+[變更提案](changes/energy-investigation-workflow/proposal.md) → [設計決策](changes/energy-investigation-workflow/design.md) → [需求與情境](changes/energy-investigation-workflow/specs/energy-investigation/spec.md) → [任務](changes/energy-investigation-workflow/tasks.md)。
 
-1. `proposal.md`：說明為何改、改哪些內容。
-2. `specs/energy-investigation/spec.md`：需求及 WHEN／THEN 驗收情境。
-3. `design.md`：把根目錄 DESIGN.md 對應成工作流程與決策。
-4. `tasks.md`：本次文件項目已完成；後續程式與實驗保持未勾選。
-5. 後續依規格實作、驗證，再封存更新正式 specs。
-
-安裝及檢查：
+使用 OpenSpec 2.0.0，從專案根目錄執行下列檢查。應用程式與展示不依賴此 CLI。
 
 ```powershell
-npm install -g @fission-ai/openspec@2.0.0
-openspec list
-openspec validate energy-investigation-workflow --strict
+npx --yes @fission-ai/openspec@2.0.0 validate energy-investigation-workflow --strict
 ```
 
-本次 CLI 2.0.0 安裝在工作區的 `.dic3-tools`，不納入繳交；驗證結果見 `validation.txt`。驗證僅證明規格格式通過，不代表系統功能已實作。
-
-參考官方文件：https://github.com/Fission-AI/OpenSpec
+[格式檢查](validation.txt) 和功能測試分開。現行規格描述單棟重播、固定必要流程和受限模型決策。尚未做雙人語意盲審與設備驗證，保留變更紀錄供後續迭代。實作與原提案差異載於 [方法筆記](../research/proposed_scheme.md)。

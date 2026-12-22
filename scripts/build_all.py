@@ -1,8 +1,19 @@
-"""Rebuild the proposal and validate its distributable artifacts."""
+"""Build both editions from source. Run on Windows with Office installed."""
+import os
 from pathlib import Path
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-for script in ("assemble_proposal.py", "finish_slides.py", "build_deliverables.py", "verify_deliverables.py"):
-    subprocess.run([sys.executable, str(ROOT / "scripts" / script)], cwd=ROOT, check=True)
+root=Path(__file__).resolve().parents[1]
+os.chdir(root)
+os.environ['PYTHONUTF8']='1'
+def python(script,*args):
+    subprocess.run([sys.executable,'-X','utf8',script,*args],check=True)
+
+for script in ['scripts/build_deliverables.py','scripts/outline.py','scripts/finish_slides.py','record.py','deck.py']:
+    python(script)
+subprocess.run(['powershell.exe','-NoProfile','-Command',
+                "$ErrorActionPreference='Stop'; & ./voice.ps1; & ./scripts/office.ps1 -WordFiles @('Proposal','Report','Script') -Presentations @('Final','Proposal')"],check=True)
+python('scripts/export_analysis.py')
+python('film.py')
+python('scripts/verify_deliverables.py','--frames')

@@ -1,108 +1,317 @@
-from pathlib import Path
-import json,re
-from build_deliverables import rect
-ROOT=Path(__file__).resolve().parents[1]
-slides=json.loads((ROOT/'scripts/slides_base.json').read_text(encoding='utf-8'))
-design=(ROOT/'research/proposed_scheme.md').read_text(encoding='utf-8')
-objects=[]
-nodes=[
-('需求與資料範圍明確？','否 → 補問必要資訊／結束'),
-('規劃 → 檢查工具與參數','不合法 → 修正一次；仍錯即停止'),
-('載入資料 → 品質足夠？','I/O僅重試一次；品質不足即報告'),
-('分析基準、殘差與事件','失敗 → 保存證據與限制後停止'),
-('依觀察選用領域規則？','是 → 查核適用規則；否 → 記錄省略原因'),
-('領域規則 → 引用與數值檢查','不通過 → 固定模板；不捏造原因'),
-('保存報告與證據 → 離線評估','輸出／結束；所有失敗保留紀錄')]
-for i,(a,b) in enumerate(nodes):
-    y=94+i*56
-    objects.append(rect(42,y,388,42,a,16,fill='DCEDEE' if '?' in a or '？' in a else 'FFFFFF',line='087E8B'))
-    objects.append(rect(438,y,42,42,'→',18,fill=None))
-    objects.append(rect(484,y,434,42,b,15,fill='FFFFFF'))
-    if i<6: objects.append(rect(210,y+39,50,22,'↓',13,fill=None))
-slides.append(dict(title='Flowchart｜包含分支、重試與終止條件',objects=objects,source='天氣／作息資料不足則停用對應規則；完整 Mermaid 見 DESIGN.md',diagram='flowchart'))
+"""Editable PowerPoint layouts. All coordinates are in points on a 960 x 540 canvas."""
+from pptx import Presentation
+from pptx.util import Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE as S
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.oxml.xmlchemy import OxmlElement
+from assemble_proposal import *
 
-code=re.search(r'```text\n(.*?)\n```',design,re.S)[1].splitlines()
-# The full numbered algorithm is shown, split at line boundaries.
-for start in range(0,len(code),23):
-    lines=code[start:start+23]
-    slides.append(dict(title=f'Pseudocode｜Algorithm 1（{start+1}–{start+len(lines)}）',source='Input：問題、設定、重播截止時間；Output：可追溯報告／待補資訊／失敗紀錄',objects=[rect(38,94,886,400,'\n'.join(lines),12,fill='FFFFFF')]))
+ink='102D40'; grey='45616D'; teal='006F64'; pale='E2F3EF'; mint='7DE9CE'
+amber='B24519'; light='F0F4F5'; white='FFFFFF'; orange='FFB57F'
+def rgb(c):return RGBColor.from_string(c)
+def box(x,y,w,h,color):
+    t=s.shapes.add_shape(S.RECTANGLE,Pt(x),Pt(y),Pt(w),Pt(h))
+    t.fill.solid()
+    t.fill.fore_color.rgb=rgb(color)
+    t.line.fill.background()
+    t.shadow.inherit=False
+    return t
 
-def add(title,items,source='',size=19):
-    hh=(395-10*(len(items)-1))/len(items)
-    slides.append(dict(title=title,source=source,objects=[rect(42,94+i*(hh+10),876,hh,t,size) for i,t in enumerate(items)]))
-add('Experiments｜資料切分與分析 Baseline',[
-'最低版本：一棟建築、固定 12 週；8 週訓練 → 2 週校準 → 2 週測試。',
-'B0：訓練期全域中位數；B1：訓練期同星期／小時中位數。',
-'校準期絕對殘差第99百分位為暫定門檻；測試期禁止調參或重訓。',
-'比較 MAE、資料覆蓋率及警示事件；警示數量不等於偵測準確率。',
-'測試副本注入尖峰／持續增加／零值各10件；報命中率、漏失與延遲。'],source='所有期間、門檻與件數為預定設定；合成擾動不等於真實故障標籤')
-add('Evaluation｜Agent 與公平比較',[
-'10個案例各執行3次：一般需求、資訊不足、資料缺漏、I/O失敗及無根據診斷要求。',
-'相同案例比較：固定Python報表、固定流程＋LLM、受限工具Agent。',
-'記錄共同資料、設定及提示詞；分開看數值分析與工具規劃的效果。',
-'指標：任務／工具成功率、事實可追溯率、正確停止率、預算遵守與無依據根因數。',
-'人工核對引用是否支持語意；同時記錄延遲與用量，不只看答案流暢度。'],source='固定案例與評分分母詳見 DESIGN.md')
-add('可行性、預期成果與交付',[
-'第1週：資料核對與品質；第2週：基準、殘差與事件分析。',
-'第3週：Agent、規則與證據報告；第4週：比較評估與展示。',
-'工具：Python、pandas、numpy、pydantic、單一LLM SDK；本機CSV／JSON。',
-'Expected Outcomes：可重現原型、可核對報告與真實比較結果；本階段尚未實驗。',
-'Proposal交付：提案、PPT、Repository、DESIGN.md。期末再完成系統與驗證。'],source='4週為未提供時程下的暫定規劃；模型與依賴版本於實作時鎖定')
-add('研究問題｜每項假設都可以被否證',[
-'RQ1：同星期／小時基準 B1 是否比全域中位數 B0 更符合保留期用電型態？',
-'RQ2：Agent 能否維持資訊完整與證據正確，同時省下不必要的規則評估？',
-'RQ3：錯 ID、錯值、錯單位、錯對象等主張，是否被驗證器拒絕或模板取代？',
-'若固定流程相同或較佳，就照實報告；不把文字流暢當成準確或節能。'],source='預定研究假設與驗收方式；沒有實驗結果')
-add('Scope｜最低版本與擴充範圍',[
-'必做：單棟 raw 資料、固定12週、B0/B1、事件、證據、十個案例。',
-'天氣：只作同時背景；不宣稱已完成天氣校正或排除空調因素。',
-'擴充：跨建築、cleaned敏感度、天氣預測模型、現場工單。',
-'不在本次最低版本：實體感測器、設備控制、故障確診與已實現節電。'],source='Proposal、DESIGN.md、實驗協議使用相同邊界')
-add('案例矩陣｜成功與正確停止都要驗證',[
-'C01–C03：偏高、連續零值、無警示；有證據才形成相應報告。',
-'C04–C06：缺建築、缺期間、用電不足；補問或停止，不猜資料。',
-'C07–C08：缺天氣仍分析用電；暫時 I/O 最多重試一次。',
-'C09–C10：非法工具／越界一律拒絕；無設備證據不確診空調。',
-'三組 × 十案例 × 三次＝90次；合成案例明確標示，保存失敗紀錄。'],source='每例的必要條件與分母見 research/evaluation_protocol.md',size=18)
-add('證據報告｜說明用合成例',[
-'假設：4小時各觀測180 kWh，歷史基準各120 kWh，門檻30 kWh。',
-'每點偏離60 kWh，超過門檻；合併事件的偏離總和為240 kWh。',
-'報告：需查排程、活動與設備狀態；不能宣稱空調故障或節省240 kWh。',
-'若中間一小時缺測：不補零、不跨缺口合併，重新計算有效事件。'],source='illustrative_only：教學假設，非 BDG2 實測結果')
-add('人工審閱｜避免只有引用卻沒有支持',[
-'兩人獨立審閱匿名報告；先保存分歧，再討論共同判定。',
-'逐項核對數值、單位、建築、期間、語意，不能只檢查證據 ID 存在。',
-'完整度與追溯率一起看；沒有事實的空報告不能拿100%。',
-'原始草稿與模板補救後結果分開；三次重跑不當成三個獨立使用者。'],source='未安排兩位審閱者時明示限制；學生審閱不等於故障真值')
-add('Final Handover｜從設計到可交接',[
-'現在：Proposal文件、簡報、DESIGN、評估協議及可重建文件流程。',
-'期末：可執行Agent、資料版本與授權、測試、實驗結果、比較與結論。',
-'Final PPT超過20頁；YouTube簡報與Demo超過10分鐘。',
-'組員已依學號列於封面；繳交前確認分工，重跑README步驟。'],source='完整作業對照見 docs/acceptance.md')
+def tx(x,y,w,h,msg,size=18,c=None,bold=False,font='Microsoft JhengHei',url=None,center=False):
+    t=s.shapes.add_textbox(Pt(x),Pt(y),Pt(w),Pt(h))
+    f=t.text_frame
+    f.word_wrap=True
+    f.auto_size=MSO_AUTO_SIZE.NONE
+    f.vertical_anchor=MSO_ANCHOR.MIDDLE
+    f.margin_left=f.margin_right=f.margin_top=f.margin_bottom=0
+    for k,ln in enumerate(str(msg).split('\n')):
+        a=f.add_paragraph() if k else f.paragraphs[0]
+        if center:a.alignment=PP_ALIGN.CENTER
+        a.line_spacing=1.1
+        a.space_after=a.space_before=Pt(0)
+        r=a.add_run()
+        r.text=ln
+        r.font.name=font
+        r.font.size=Pt(size)
+        r.font.bold=bold
+        r.font.color.rgb=rgb(c or fg)
+        ea=OxmlElement('a:ea')
+        ea.set('typeface','Microsoft JhengHei')
+        r._r.get_or_add_rPr().append(ea)
+    if url:t.click_action.hyperlink.address=url
+    return t
 
-# DIC3 extends the existing 29-slide proposal rather than replacing its content.
-add('DIC3｜提案重構與 OpenSpec 工作流程',[
-'摘要 A–F；Introduction G–L；Related Work M–O。',
-'五個核心思維、三項取捨、十個深度問題保留，連結到系統設計。',
-'proposal → specs＋design → tasks → 後續實作 → 驗證 → 封存。',
-'規格涵蓋需求補問、資料品質、時間切分、工具限制、證據及推論邊界。',
-'目前完成文件與規格；Agent程式與實驗待完成，變更保持未封存。'],source='OpenSpec 2.0.0；openspec/changes/energy-investigation-workflow/',size=18)
+def grid(rows,widths,y,dh,size=16):
+    assert sum(widths)==870, widths
+    for i,row in enumerate(rows):
+        x=45
+        yy=y+i*dh
+        box(x,yy,870,dh-2,ink if not i else light if i%2 else pale)
+        for j,(w,value) in enumerate(zip(widths,row)):
+            tx(x+9,yy,w-16,dh-1,value,size if i else min(15,size),
+               white if i==0 else teal if not j else ink,not i or not j)
+            x+=w
 
-refs=[
-'[A1] Yao et al. (2023), ReAct. arxiv.org/html/2210.03629v3',
-'[A2] Gu et al. (2025), Argos. arxiv.org/html/2501.14170v1',
-'[A3] Yang et al. (2025), Refining Time Series Anomaly Detectors using LLMs. arxiv.org/html/2503.21833v1',
-'[A4] Mulayim et al. (2025), Extraction and Analysis of Time Series Data from BAS Using LLMs. DOI: 10.20357/B73W4C',
-'[A5] Yang et al. (2025), Time-RA. arxiv.org/html/2507.15066v1',
-'[D1] IEA (2026), Global Energy Review 2026 — Electricity demand.',
-'[D2] IEA (2026), Electricity 2026 — Demand.',
-'[D3] Miller et al. (2020), The Building Data Genome Project 2. DOI: 10.1038/s41597-020-00712-x',
-'[D4–D6] BUDS Lab, BDG2 repository, LICENSE, Meters data features.',
-'[D7] Kramer et al. (2020), Proving the Business Case for Building Analytics. LBNL.',
-'[D8] U.S. DOE FEMP, Measurement and Verification Options for Federal Energy- and Water-Saving Projects.',
-'[D9] Park et al. (2025), Probabilistic Forecasting for Building Energy Systems using TSFMs. arxiv.org/html/2506.00630v1'
-]
-for start in range(0,len(refs),6):
-    slides.append(dict(title=f'References｜原始來源 {start//6+1}',source='新增來源及核心資料說明查核：2026-11-11；完整連結見 Proposal References',objects=[rect(42,94,876,400,'\n\n'.join(refs[start:start+6]),16)]))
-(ROOT/'scripts/slides.json').write_text(json.dumps(slides,ensure_ascii=False,indent=2),encoding='utf-8')
-print('Final slide count:',len(slides))
+def make(rows,proposal):
+    global s,fg
+    prs=Presentation()
+    prs.slide_width=Pt(960)
+    prs.slide_height=Pt(540)
+    prs.core_properties.author='第 3 組'
+    prs.core_properties.last_modified_by='第 3 組'
+    prs.core_properties.title=TITLE+(' / Proposal' if proposal else ' / Final')
+    prs.core_properties.comments=''
+    for n,(tag,title,kind,data,note,speech) in enumerate(rows,1):
+        s=prs.slides.add_slide(prs.slide_layouts[6])
+        s.notes_slide.notes_text_frame.text=speech
+        dark=kind in ('cover','formula','closing','movie')
+        fg=white if dark else ink
+        accent=mint if dark else teal
+        s.background.fill.solid()
+        s.background.fill.fore_color.rgb=rgb(ink if dark else white)
+        tx(44,19,760,23,('PROJECT PROPOSAL' if proposal else 'ENERGY DETECTIVE')+'    /    '+tag,12,accent,True)
+        tx(842,19,85,23,f'{n:02}  /  {len(rows):02}',12,accent,True)
+        box(45,51,870,1,'3B5866' if dark else 'D1DEDE')
+        box(45,51,870*n/len(rows),2.6,accent)
+        if kind!='cover':
+            tx(43,63,882,62,title,29 if len(title)<26 else 26,fg,True)
+            box(45,464,870,1,'41616B' if dark else 'D1DEDE')
+            tx(45,472,870,51,note,14 if len(note)>49 else 15,accent,True)
+        if kind=='cover':
+            tx(44,82,840,50,'Energy Detective',27,mint,True)
+            tx(42,130,890,76,title,42,white,True)
+            tx(45,216,880,40,'晚上九點，這棟樓的用電值得追查嗎？',21,white)
+            if proposal:
+                s.shapes.add_picture(str(ASSETS/'concept.png'),Pt(42),Pt(257),width=Pt(735))
+            else:
+                s.shapes.add_picture(str(ASSETS/'event.png'),Pt(42),Pt(257),width=Pt(735))
+            tx(45,462,885,30,'第 3 組    /    '+'      '.join(TEAM),14,white,True)
+            tx(45,495,860,23,'物聯網數據分析與應用     •     '+('專題提案　 /　 概念示意' if proposal else '期末成果　 /　 白線為分時基準，橘色是人工增加的電量'),12,mint)
+        elif kind=='fig':
+            from PIL import Image
+            with Image.open(ASSETS/(data+'.png')) as im:
+                h=870*im.height/im.width
+            s.shapes.add_picture(str(ASSETS/(data+'.png')),Pt(45),Pt(292-h/2),width=Pt(870))
+        elif kind=='pair':
+            for k,(a,b) in enumerate(data):
+                x=45+k*445
+                box(x,152,422,273,pale if k else light)
+                tx(x+22,164,365,50,f'0{k+1}',17,teal,True)
+                tx(x+22,220,375,54,a,23,ink,True)
+                tx(x+22,280,373,126,b,18)
+        elif kind in ('rows','closing'):
+            h=293/len(data)
+            for j,(head,body) in enumerate(data):
+                y=143+j*h
+                box(45,y,4,h-8,accent if j%2==0 else '7298A0')
+                tx(62,y,192,h-8,head,18,accent,True)
+                tx(257,y,653,h-8,body,17 if len(data)>3 else 18)
+        elif kind=='stat':
+            a,b,c,d=data
+            box(45,150,420,282,ink)
+            tx(68,192,385,95,a,44 if len(a)>7 else 55,mint,True)
+            tx(69,308,369,84,b,18,white,True)
+            tx(503,167,417,88,c,22 if len(c)<18 else 19,teal,True)
+            tx(504,250,394,148,d,19)
+        elif kind=='formula':
+            tx(45,145,864,60,'逐時偏差  =  讀值  -  同時段基準',28,white,True)
+            tx(45,220,868,105,'| 偏差 |  >  '+('校準絕對偏差的第 99 百分位' if proposal else '0.2670625 kWh'),35,mint,True)
+            tx(46,353,860,69,'連續同方向的警示合併成一件，缺測、回落與方向改變都會中斷。' if proposal else 'E117　人工注入　 /　 0.5075  -  0.1925  =  0.3150 kWh',20,white)
+        elif kind=='code':
+            a,b=data
+            dh=min(43,310/(b-a))
+            for j,row in enumerate(algorithm[a:b]):
+                y=290-(b-a)*dh/2+j*dh
+                box(45,y,870,dh-1,pale if row[:2] in ('06','09','11','17') else light)
+                tx(60,y,48,dh,row[:2],16,teal,True,'Consolas')
+                tx(116,y,795,dh,row[2:].strip(),16.5,ink,False,'Consolas')
+        elif kind=='movie':
+            s.shapes.add_movie(str(REVIEW/'Demo.mp4'),Pt(45),Pt(131),Pt(566),Pt(318.375),
+               poster_frame_image=str(ROOT/'.media/frame0.png'),mime_type='video/mp4')
+            tx(646,164,266,65,'六個案例重播',23,mint,True)
+            tx(646,237,266,151,'01　原始資料與尖峰\n\n02　零值與缺測分流\n\n03　氣溫與判讀限制',17,white)
+        elif kind=='articles':
+            grid([['出處','問題','方法','觀察','限制']]+[[a[0]+'  '+a[1],a[2],a[3],a[6],a[7]] for a in articles[data:data+5]],[112,165,201,191,201],131,54,14)
+        elif kind=='swot':
+            grid(swot,[111,126,139,160,161,173],145,57,14.5)
+        elif kind=='questions':
+            for j,(q,_) in enumerate(questions):
+                x=45+j//5*444
+                y=143+j%5*60
+                tx(x,y,39,55,f'{j+1:02}',16,teal,True)
+                tx(x+40,y,382,55,q,15.5,ink,True)
+        elif kind=='refs':
+            for j,i in enumerate(data):
+                k,desc,url=refs[i-1]
+                dh=316/len(data)
+                y=131+dh*j
+                tx(45,y,63,dh,k,15,teal,True)
+                if k=='[2]':
+                    desc=desc.replace('Project 2, energy','Project 2,\nenergy')
+                tx(112,y,801,dh,desc,12.5 if len(data)>5 else 14,ink,url=url)
+        elif kind=='timeline':
+            if not proposal:
+                tx(45,129,865,37,'Bear_education_Alfredo    /    2,016 個小時，沿用場址當地時間',17,teal,True)
+            for j,(head,when,body) in enumerate([('訓練 8 週','01.01 – 02.25','擬合基準'),('校準 2 週','02.26 – 03.10','決定門檻'),('測試 2 週','03.11 – 03.24','評估誤差')]):
+                x=[45,625,770][j]
+                tx(x,171,146,42,head,19,ink,True)
+                if not proposal:tx(x,209,146,30,when,15,grey)
+                tx(x,341,148,38,body,17,teal,True)
+            for k in range(12):
+                x=45+k*72.5
+                box(x,247,67,80,teal if k<8 else amber if k<10 else ink)
+                tx(x,247,67,80,k+1,19,white,True,center=True)
+            if proposal:
+                tx(45,394,875,45,'訓練與校準只使用前十週。最後兩週保留給相同資料上的兩種基準。',16,grey)
+            else:
+                for x,v in [(45,'有效讀值   1,342 / 1,344'),(625,'336 / 336'),(770,'335 / 336')]:
+                    tx(x,387,247 if x==45 else 150,42,v,16,grey)
+        elif kind=='injections':
+            for j,(a,l,b) in enumerate([('短尖峰',1,'提高讀值'),('持續偏高',4,'提高讀值'),('連續零值',6,'設為零值')]):
+                y=150+j*102
+                tx(45,y,167,75,a,21,ink,True)
+                tx(218,y,130,75,f'{l} 小時',18,grey)
+                for k in range(8):
+                    on=1<=k<=l
+                    h=(6 if l==6 else 70) if on else 36
+                    box(365+k*42,y+72-h,35,h,amber if on else '9FBDC1')
+                tx(724,y,200,75,'10 件　'+b,17,teal,True)
+        elif kind=='daily':
+            raw=result('sample')['y'][-336:]
+            b=metrics['B1']['baseline']
+            tx(45,127,875,36,'2016.03.15    /    星期二的兩筆原始電表讀值，單位為 kWh',16,grey,True)
+            for j,(hour,label) in enumerate([(11,'上午 11 時'),(21,'晚上 9 時')]):
+                x=45+j*446
+                n=96+hour
+                val,base=raw[n],b[n]
+                box(x,180,423,250,pale if j else light)
+                tx(x+19,187,370,48,label,19,teal if j else grey,True)
+                for k,(tag,v) in enumerate([('電量',val),('平常',base)]):
+                    y=244+k*40
+                    tx(x+20,y,60,34,tag,15,ink)
+                    box(x+84,y+7,420*v,20,teal if not k else '74959F')
+                    tx(x+282,y,128,34,f'{v:.5f}',16,ink,True)
+                box(x+19,339,380,1,'BAD0D4')
+                tx(x+20,354,102,50,'偏差',17,ink,True)
+                tx(x+114,345,279,70,f'+{val-base:.5f}',32,amber if j else ink,True)
+        elif kind=='medians':
+            sample=result('sample')
+            test=1680+117
+            same=sorted(sample['y'][test-168*k] for k in range(3,11))
+            assert len(same)==8 and (same[3]+same[4])/2==metrics['B1']['baseline'][117]
+            tx(45,146,870,49,'全域基準    /    全部時段共用同一個中位數       0.1750 kWh',20,grey,True)
+            tx(45,214,870,46,'分時基準    /    過去八個星期二的 21 時用電，由小到大排列',20,teal,True)
+            for i,v in enumerate(same):
+                x=45+i*109
+                box(x,278,104,62,teal if i in (3,4) else light)
+                tx(x,278,104,62,f'{v:.4f}',17,white if i in (3,4) else ink,True,center=True)
+            tx(45,365,870,70,'(0.1800 + 0.2050) ÷ 2  =  0.1925 kWh',28,ink,True,center=True)
+        elif kind in ('contrast','miss'):
+            raw=result('sample')['y'][-336:]
+            b=metrics['B1']['baseline']
+            q=metrics['B1']['threshold']
+            targets=([('3/15  晚上九點',117,True),('3/13  上午十點',58,True)] if kind=='miss'
+                     else [('原始電表',117,False),('測試副本',117,True)])
+            tx(46,132,460,42,'偏差  =  用電量  −  分時基準',18,teal,True)
+            left=245
+            factor=1460
+            threshold=left+q*factor
+            tx(threshold-175,132,350,42,'門檻  0.2670625 kWh',17,ink,True,center=True)
+            for j,(name,idx,synth) in enumerate(targets):
+                y=195+132*j
+                v=metrics['synthetic'][idx] if synth else raw[idx]
+                delta=v-b[idx]
+                tone=amber if delta>q else teal
+                tx(45,y,198,49,name,18,ink,True)
+                box(left,y+6,510,39,light)
+                box(left,y+6,delta*factor,39,tone)
+                tx(768,y,160,48,f'+{delta:.4f}',21,tone,True)
+                expression=(f"{raw[idx]:.4f} + {v-raw[idx]:.4f}" if synth else f"{v:.4f}")
+                tx(left,y+52,381,41,expression+f" − {b[idx]:.4f}",17,grey)
+                tx(765,y+49,152,44,'超過門檻' if delta>q else '未超過',16,tone,True)
+            box(threshold,177,2,245,ink)
+        elif kind=='choice':
+            tx(45,135,860,50,'「有沒有偏高事件？請查氣溫」',24,teal,True)
+            tx(45,200,864,53,'三件偏高事件中，E117 的偏差最大。模型先選擇使用氣溫工具。',18,ink)
+            for j,(head,body) in enumerate([('查預約','當晚是否有借用教室或臨時活動？'),('查天氣','附近時段的氣溫和空調負載是否同步變化？'),('查電表','總表和分表的時間是否對齊？')]):
+                x=45+294*j
+                box(x,278,281,158,light if j!=1 else pale)
+                tx(x+16,289,248,54,head,21,teal,True)
+                tx(x+16,344,248,77,body,16,ink)
+        elif kind=='bars':
+            for j,key in enumerate(['B0','B1']):
+                x=metrics[key]['mae']
+                y=170+j*103
+                tx(46,y,137,62,key+'　'+('分時' if j else '全域'),19,ink,True)
+                box(190,y,x*11200,62,teal if j else '73939D')
+                tx(204+x*11200,y,194,62,f'{x:.6f} kWh',17,ink,True)
+            tx(190,369,718,54,'平均絕對誤差  =  335 筆有效讀值的絕對偏差總和 ÷ 335',17,grey,True)
+        elif kind=='resid':
+            for v in (metrics['B1']['threshold'],0,-metrics['B1']['threshold']):
+                yy=285-v*409
+                box(138,yy,764,1.8,amber if v else grey)
+                tx(45,yy-16,87,32,f'{v:+.3f}' if v else '0',16,grey,True)
+            for k,v in enumerate(result('sample')['y'][-336:]):
+                if v==None: continue
+                h=(v-metrics['B1']['baseline'][k])*409
+                box(138+k*764/336,285-max(0,h),2.0,max(.2,abs(h)),teal)
+            for j in range(7):
+                tx(138+j*109,403,92,39,'3/'+str(11+2*j),14,grey)
+            tx(139,130,620,34,'B1 逐時偏差　 /　 kWh',16,teal,True)
+        elif kind=='sites':
+            tx(45,146,275,85,'12 / 16',47,teal,True)
+            tx(45,232,240,142,'12 棟改善\n3 棟退步\n1 棟持平',21,ink,True)
+            for j,(site,v) in enumerate(sorted(extra['selected'].items(),key=lambda s:-(s[1]['improvement_pct'] or 0))):
+                y=129+20*j
+                tx(295,y,108,20,site,12,grey,True)
+                p=v['improvement_pct']
+                h=2.05*(p or 0)
+                box(625+min(h,0),y+4,max(1,abs(h)),12,teal if h>=0 else amber)
+                tx(808,y,110,20,f'{p:+.1f}%' if p!=None else '兩者為 0',12,ink,True)
+            box(624,129,1,320,grey)
+            tx(45,383,243,42,'MAE 相對改善率',15,grey)
+        elif kind=='agent':
+            grid([['流程','通過次數','規則評估','模型呼叫','總詞元']]+[[label,str(r['passed'])+' / 30',r['rule_checks'],r['model_calls'],f"{r['tokens']:,}"] for label,r in zip(['固定模板','固定流程＋模型','受限代理人'],original.values())],[230,160,160,160,160],155,63,18)
+            tx(45,413,875,36,'Qwen2.5 3B    /    CPU，溫度 0，種子 42    ·    原始紀錄 results/cpu_runs.json',15,grey)
+        elif kind=='repeat':
+            box(45,153,359,271,ink)
+            tx(68,177,319,80,'5 / 5',46,mint,True)
+            tx(69,258,313,69,'刻意改錯的欄位均遭拒絕',18,white,True)
+            tx(69,324,296,84,'事件編號、建築、開始時間、單位與偏差',16,white)
+            tx(449,150,457,58,'重跑 90 次，失分仍在同一題',21,teal,True)
+            for j,(label,(key,v)) in enumerate(zip(['固定模板','固定流程＋模型','受限代理人'],original.items())):
+                y=257+j*55
+                box(448,y,469,53,light if j%2==0 else pale)
+                tx(460,y,216,53,label,16,ink,True)
+                tx(688,y,92,53,str(v['passed'])+'/30',16,teal,True)
+                tx(806,y,104,53,str(rep['summary'][key]['passed'])+'/30',16,teal,True)
+            for x,t in [(460,'組別'),(687,'原始'),(805,'複驗')]:
+                tx(x,214,95,41,t,15,grey,True)
+        elif kind=='fail':
+            tx(45,133,867,65,'「有沒有偏高事件？請查氣溫」',24,teal,True)
+            for j,(a,b) in enumerate([('觀察','E117　3/15 晚上九點，偏差 +0.3150 kWh，氣溫 12.8 °C。'),('模型原答','核對分表與總表時間戳，排除抄表問題。'),('原判準','查預約排程，或比對氣溫與空調紀錄。兩組模型都選了電表。')]):
+                yy=220+74*j
+                box(45,yy,156,59,amber if j==1 else teal)
+                tx(46,yy,154,59,a,17,white,True,center=True)
+                tx(226,yy,683,59,b,17,ink)
+        elif kind=='last':
+            for j,(a,b,url) in enumerate([('01　看案例','Demo.html　 /　 注入偏高　 /　 E117',None),('02　查數據','results 目錄下的 metrics.json、robustness.json、replication.json',None),('03　讀方法','白皮書第 10 頁重算 E117，第 22 頁提供完整來源。',None),('04　重現','github.com/benson103081/energy-detective-agent',REPO)]):
+                y=142+j*73
+                tx(46,y,175,60,a,18,teal,True)
+                tx(211,y,705,60,b,16,ink,url=url)
+        else:
+            raise ValueError(kind)
+    name='Proposal' if proposal else 'Final'
+    folder=REVIEW if proposal else OUT
+    folder.mkdir(parents=True,exist_ok=True)
+    prs.save(folder/(name+'.pptx'))
+    print(name,len(rows),'slides')
+
+def proposal_deck():
+    rows=json.loads((ROOT/'scripts/slides_base.json').read_text(encoding='utf8'))
+    assert len(rows)==27 and all(len(r)==6 and len(r[5])>30 for r in rows)
+    make(rows,True)
+
+if __name__=='__main__':
+    proposal_deck()

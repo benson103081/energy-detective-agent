@@ -9,3 +9,9 @@ data/processed/
 ~$*
 assets/review.png
 deliverables/*.zip
+results/runs.json
+results/rerun.json
+results/retry_failed.json
+.media/
+.venv/
+.qa/

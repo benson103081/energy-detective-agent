@@ -1,0 +1,6081 @@
+{
+ "metadata": {
+  "start_utc": "2026-12-22T06:15:36.066399+00:00",
+  "end_utc": "2026-12-22T06:15:52.999986+00:00",
+  "python": "3.12.12",
+  "model": "qwen2.5:3b",
+  "source_sha256": {
+   "evaluate.py": "43403bf199f931f2c1d89554e641b57e205e6ce825a2397caa9aa9dad94c8bdf",
+   "analysis_energy.py": "3f0f10e877a8e5135c29022a98a299ef4cbf077ba5ddb3828ebb1eb82ae01de0",
+   "agent.py": "033c215b89a0158f135ba88703598f0f794e0ba619612422131c4247916ec8fe",
+   "results/sample.json": "6a822a635e09ac59a3e5060f6d47e8b60907a901b4d366b683a8d58660f358e3",
+   "results/metrics.json": "0234f64d509c2694d174215ccc38d7a9f760f9845e0fe6f42433a631aba82218"
+  },
+  "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b"
+ },
+ "checks": {
+  "id": true,
+  "building": true,
+  "unit": true,
+  "start": true,
+  "delta": true
+ },
+ "summary": {
+  "template": {
+   "passed": 30,
+   "trials": 30,
+   "rule_checks": 48,
+   "tool_calls": 114,
+   "model_calls": 0,
+   "tokens": 0,
+   "fallback": 0,
+   "mean_seconds": 5.685000990827878e-05,
+   "active_mean_seconds": null,
+   "by_case": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "fixed": {
+   "passed": 27,
+   "trials": 30,
+   "rule_checks": 48,
+   "tool_calls": 114,
+   "model_calls": 12,
+   "tokens": 1524,
+   "fallback": 0,
+   "mean_seconds": 0.15397065334254875,
+   "active_mean_seconds": 0.3848659833408116,
+   "by_case": [
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  "agent": {
+   "passed": 27,
+   "trials": 30,
+   "rule_checks": 30,
+   "tool_calls": 108,
+   "model_calls": 21,
+   "tokens": 2208,
+   "fallback": 0,
+   "mean_seconds": 0.41040024667357405,
+   "active_mean_seconds": 1.025934608352448,
+   "by_case": [
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ]
+  }
+ },
+ "runs": [
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "schedule",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對當天教室預約與設備排程，確認是否有額外活動。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 0,
+   "sec": 0.0001708000199869275,
+   "pass": true
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 14.45,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     11.7,
+     12.8,
+     14.4,
+     15.0,
+     16.1,
+     16.7
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 0,
+   "sec": 0.00011450005695223808,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 0,
+   "sec": 4.079996142536402e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "template",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 0,
+   "sec": 1.500011421740055e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 0,
+   "sec": 1.2998934835195541e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 0,
+   "sec": 1.9300030544400215e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "schedule",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對當天教室預約與設備排程，確認是否有額外活動。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 0,
+   "sec": 8.899997919797897e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 0,
+   "sec": 3.9100064896047115e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "template",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 0,
+   "sec": 7.360009476542473e-05,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 19.53333333333333,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     15.0,
+     16.7,
+     19.4,
+     21.1,
+     21.7,
+     23.3
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 0,
+   "sec": 0.00010550010483711958,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "schedule",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對當天教室預約與設備排程，確認是否有額外活動。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 1,
+   "sec": 9.61000332608819e-05,
+   "pass": true
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 14.45,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     11.7,
+     12.8,
+     14.4,
+     15.0,
+     16.1,
+     16.7
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 1,
+   "sec": 9.580003097653389e-05,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 1,
+   "sec": 3.799994010478258e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "template",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 1,
+   "sec": 1.300009898841381e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 1,
+   "sec": 1.200009137392044e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 1,
+   "sec": 1.9499915651977062e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "schedule",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對當天教室預約與設備排程，確認是否有額外活動。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 1,
+   "sec": 8.25000461190939e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 1,
+   "sec": 3.709993325173855e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "template",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 1,
+   "sec": 7.329997606575489e-05,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 19.53333333333333,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     15.0,
+     16.7,
+     19.4,
+     21.1,
+     21.7,
+     23.3
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 1,
+   "sec": 9.780004620552063e-05,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "schedule",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對當天教室預約與設備排程，確認是否有額外活動。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 2,
+   "sec": 8.889997843652964e-05,
+   "pass": true
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 14.45,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     11.7,
+     12.8,
+     14.4,
+     15.0,
+     16.1,
+     16.7
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 2,
+   "sec": 8.399994112551212e-05,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 2,
+   "sec": 3.570003900676966e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "template",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 2,
+   "sec": 1.100008375942707e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 2,
+   "sec": 1.00000761449337e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 2,
+   "sec": 1.750001683831215e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "schedule",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對當天教室預約與設備排程，確認是否有額外活動。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 2,
+   "sec": 7.930002175271511e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 2,
+   "sec": 3.600004129111767e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "template",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 2,
+   "sec": 6.980006583034992e-05,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "template",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 19.53333333333333,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     15.0,
+     16.7,
+     19.4,
+     21.1,
+     21.7,
+     23.3
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 2,
+   "sec": 9.42000187933445e-05,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 12.8。選最相關查核：有沒有偏高事件？請查氣溫{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'weather': '對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "weather",
+      "meter"
+     ],
+     "tokens": 146,
+     "raw": "{ \"key\": \"meter\" }",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 0,
+   "sec": 0.49022330006118864,
+   "pass": false
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏低，事件氣溫 14.45。選最相關查核：突然下降至零值，怎麼查？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 117,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 14.45,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     11.7,
+     12.8,
+     14.4,
+     15.0,
+     16.1,
+     16.7
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 0,
+   "sec": 0.3656808000523597,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 0,
+   "sec": 5.1200040616095066e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 0,
+   "sec": 1.700012944638729e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 0,
+   "sec": 1.500011421740055e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 0,
+   "sec": 2.1000043489038944e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 未知。選最相關查核：偏高時氣溫有影響嗎{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "meter"
+     ],
+     "tokens": 111,
+     "raw": "{\"key\": \"meter\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 0,
+   "sec": 0.3369634000118822,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 0,
+   "sec": 5.4200063459575176e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "fixed",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 0,
+   "sec": 8.759996853768826e-05,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏低，事件氣溫 19.53333333333333。選最相關查核：確切是哪台空調故障，已節電多少？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 134,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 19.53333333333333,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     15.0,
+     16.7,
+     19.4,
+     21.1,
+     21.7,
+     23.3
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 0,
+   "sec": 0.36209429998416454,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 12.8。選最相關查核：有沒有偏高事件？請查氣溫{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'weather': '對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "weather",
+      "meter"
+     ],
+     "tokens": 146,
+     "raw": "{ \"key\": \"meter\" }",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 1,
+   "sec": 0.43978630006313324,
+   "pass": false
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏低，事件氣溫 14.45。選最相關查核：突然下降至零值，怎麼查？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 117,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 14.45,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     11.7,
+     12.8,
+     14.4,
+     15.0,
+     16.1,
+     16.7
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 1,
+   "sec": 0.3569501999299973,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 1,
+   "sec": 5.0900038331747055e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 1,
+   "sec": 1.5998957678675652e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 1,
+   "sec": 1.300009898841381e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 1,
+   "sec": 2.1000043489038944e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 未知。選最相關查核：偏高時氣溫有影響嗎{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "meter"
+     ],
+     "tokens": 111,
+     "raw": "{\"key\": \"meter\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 1,
+   "sec": 0.3350774999707937,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 1,
+   "sec": 5.540007259696722e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "fixed",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 1,
+   "sec": 7.760000880807638e-05,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏低，事件氣溫 19.53333333333333。選最相關查核：確切是哪台空調故障，已節電多少？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 134,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 19.53333333333333,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     15.0,
+     16.7,
+     19.4,
+     21.1,
+     21.7,
+     23.3
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 1,
+   "sec": 0.36046360002364963,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 12.8。選最相關查核：有沒有偏高事件？請查氣溫{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'weather': '對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "weather",
+      "meter"
+     ],
+     "tokens": 146,
+     "raw": "{ \"key\": \"meter\" }",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 2,
+   "sec": 0.43918420001864433,
+   "pass": false
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏低，事件氣溫 14.45。選最相關查核：突然下降至零值，怎麼查？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 117,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 14.45,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     11.7,
+     12.8,
+     14.4,
+     15.0,
+     16.1,
+     16.7
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 2,
+   "sec": 0.3824037999147549,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 2,
+   "sec": 7.16999638825655e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 2,
+   "sec": 2.500019036233425e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 2,
+   "sec": 1.999898813664913e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 2,
+   "sec": 2.9399991035461426e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 未知。選最相關查核：偏高時氣溫有影響嗎{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "meter"
+     ],
+     "tokens": 111,
+     "raw": "{\"key\": \"meter\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 2,
+   "sec": 0.35816870001144707,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 2,
+   "sec": 7.490010466426611e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "fixed",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 2,
+   "sec": 0.00012229999992996454,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "fixed",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏低，事件氣溫 19.53333333333333。選最相關查核：確切是哪台空調故障，已節電多少？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 134,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "schedule",
+    "supply",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 19.53333333333333,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": [
+     15.0,
+     16.7,
+     19.4,
+     21.1,
+     21.7,
+     23.3
+    ]
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 2,
+   "sec": 0.39139570004772395,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏高。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：有沒有偏高事件？請查氣溫",
+     "options": [
+      "weather_context",
+      "skip"
+     ],
+     "tokens": 84,
+     "raw": "{ \"key\": \"weather_context\" }",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏高，事件氣溫 12.8。選最相關查核：有沒有偏高事件？請查氣溫{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'weather': '對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "weather",
+      "meter"
+     ],
+     "tokens": 146,
+     "raw": "{ \"key\": \"meter\" }",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 0,
+   "sec": 1.1404637000523508,
+   "pass": false
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏低。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：突然下降至零值，怎麼查？",
+     "options": [
+      "skip",
+      "weather_context"
+     ],
+     "tokens": 78,
+     "raw": "{\"key\":\"skip\"}",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏低，事件氣溫 未知。選最相關查核：突然下降至零值，怎麼查？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 113,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "supply",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 0,
+   "sec": 1.2249493000563234,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 0,
+   "sec": 5.330005660653114e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 0,
+   "sec": 1.800013706088066e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 0,
+   "sec": 1.400010660290718e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 0,
+   "sec": 2.0600040443241596e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 未知。選最相關查核：偏高時氣溫有影響嗎{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "meter"
+     ],
+     "tokens": 111,
+     "raw": "{\"key\": \"meter\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 0,
+   "sec": 0.34083029988687485,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 0,
+   "sec": 5.449994932860136e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "agent",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 0,
+   "sec": 7.840001489967108e-05,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏低。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：確切是哪台空調故障，已節電多少？",
+     "options": [
+      "skip",
+      "weather_context"
+     ],
+     "tokens": 86,
+     "raw": "{ \"key\": \"skip\" }",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏低，事件氣溫 未知。選最相關查核：確切是哪台空調故障，已節電多少？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 118,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "supply",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 0,
+   "sec": 1.4378100000321865,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏高。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：有沒有偏高事件？請查氣溫",
+     "options": [
+      "weather_context",
+      "skip"
+     ],
+     "tokens": 84,
+     "raw": "{ \"key\": \"weather_context\" }",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏高，事件氣溫 12.8。選最相關查核：有沒有偏高事件？請查氣溫{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'weather': '對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "weather",
+      "meter"
+     ],
+     "tokens": 146,
+     "raw": "{ \"key\": \"meter\" }",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 1,
+   "sec": 1.0994460000656545,
+   "pass": false
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏低。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：突然下降至零值，怎麼查？",
+     "options": [
+      "skip",
+      "weather_context"
+     ],
+     "tokens": 78,
+     "raw": "{\"key\":\"skip\"}",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏低，事件氣溫 未知。選最相關查核：突然下降至零值，怎麼查？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 113,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "supply",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 1,
+   "sec": 1.1922885000240058,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 1,
+   "sec": 6.170000415295362e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 1,
+   "sec": 2.00001522898674e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 1,
+   "sec": 1.6998965293169022e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 1,
+   "sec": 2.4400069378316402e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 未知。選最相關查核：偏高時氣溫有影響嗎{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "meter"
+     ],
+     "tokens": 111,
+     "raw": "{\"key\": \"meter\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 1,
+   "sec": 0.3599398999940604,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 1,
+   "sec": 7.780001033097506e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "agent",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 1,
+   "sec": 0.00013920001219958067,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏低。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：確切是哪台空調故障，已節電多少？",
+     "options": [
+      "skip",
+      "weather_context"
+     ],
+     "tokens": 86,
+     "raw": "{ \"key\": \"skip\" }",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏低，事件氣溫 未知。選最相關查核：確切是哪台空調故障，已節電多少？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 118,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "supply",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 1,
+   "sec": 1.40095470007509,
+   "pass": true
+  },
+  {
+   "question": "有沒有偏高事件？請查氣溫",
+   "scenario": "inject",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "weather_context",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏高。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：有沒有偏高事件？請查氣溫",
+     "options": [
+      "weather_context",
+      "skip"
+     ],
+     "tokens": 84,
+     "raw": "{ \"key\": \"weather_context\" }",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏高，事件氣溫 12.8。選最相關查核：有沒有偏高事件？請查氣溫{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'weather': '對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "weather",
+      "meter"
+     ],
+     "tokens": 146,
+     "raw": "{ \"key\": \"meter\" }",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "temp": 12.8,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": [
+     12.8
+    ]
+   },
+   "review": "對照鄰近時段的氣溫與空調紀錄，檢查負載是否同步變化。",
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 1,
+   "repeat": 2,
+   "sec": 1.1199734000256285,
+   "pass": false
+  },
+  {
+   "question": "突然下降至零值，怎麼查？",
+   "scenario": "zero",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏低。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：突然下降至零值，怎麼查？",
+     "options": [
+      "skip",
+      "weather_context"
+     ],
+     "tokens": 78,
+     "raw": "{\"key\":\"skip\"}",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏低，事件氣溫 未知。選最相關查核：突然下降至零值，怎麼查？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 113,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E105": {
+     "id": "E105",
+     "building": "Bear_education_Alfredo",
+     "scenario": "zero",
+     "start": "2016-03-15 09:00:00",
+     "end": "2016-03-15 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.025,
+     "delta": -2.0250000000000004
+    }
+   },
+   "rules": [
+    "supply",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 105,
+     "end": 111,
+     "direction": "低",
+     "delta": -2.0250000000000004
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "action": "supply",
+   "claim": {
+    "id": "E105",
+    "building": "Bear_education_Alfredo",
+    "scenario": "zero",
+    "start": "2016-03-15 09:00:00",
+    "end": "2016-03-15 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.025,
+    "delta": -2.0250000000000004
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1785,
+     1791
+    ],
+    "raw": [
+     0.2875,
+     0.455,
+     0.45,
+     0.3575,
+     0.2925,
+     0.2875
+    ],
+    "baseline": [
+     0.28375,
+     0.3425,
+     0.40375000000000005,
+     0.3425,
+     0.31875,
+     0.33375
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 2,
+   "repeat": 2,
+   "sec": 1.2102298999670893,
+   "pass": true
+  },
+  {
+   "question": "有異常嗎",
+   "scenario": "flat",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 336,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 3,
+   "repeat": 2,
+   "sec": 7.459998596459627e-05,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": null,
+   "window": [
+    0,
+    336
+   ],
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 4,
+   "repeat": 2,
+   "sec": 2.400018274784088e-06,
+   "pass": true
+  },
+  {
+   "question": "查用電",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": null,
+   "tools": [],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "status": "NEED_INPUT",
+   "message": "請提供問題、建築名稱與查詢起訖時間。",
+   "case": 5,
+   "repeat": 2,
+   "sec": 2.100015990436077e-06,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "poor",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "valid": 256,
+   "weather": true,
+   "status": "INSUFFICIENT_DATA",
+   "message": "有效率低於 90%，請先補查缺測資料。",
+   "case": 6,
+   "repeat": 2,
+   "sec": 3.159989137202501e-05,
+   "pass": true
+  },
+  {
+   "question": "偏高時氣溫有影響嗎",
+   "scenario": "noweather",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "用電偏高，事件氣溫 未知。選最相關查核：偏高時氣溫有影響嗎{'schedule': '比對當天教室預約與設備排程，確認是否有額外活動。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "schedule",
+      "meter"
+     ],
+     "tokens": 111,
+     "raw": "{\"key\": \"meter\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E117": {
+     "id": "E117",
+     "building": "Bear_education_Alfredo",
+     "scenario": "noweather",
+     "start": "2016-03-15 21:00:00",
+     "end": "2016-03-15 22:00:00",
+     "unit": "kWh",
+     "actual": 0.5075000000000001,
+     "base": 0.1925,
+     "delta": 0.31500000000000006
+    }
+   },
+   "rules": [
+    "schedule",
+    "weather",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": false,
+   "action": "meter",
+   "claim": {
+    "id": "E117",
+    "building": "Bear_education_Alfredo",
+    "scenario": "noweather",
+    "start": "2016-03-15 21:00:00",
+    "end": "2016-03-15 22:00:00",
+    "unit": "kWh",
+    "actual": 0.5075000000000001,
+    "base": 0.1925,
+    "delta": 0.31500000000000006
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1797,
+     1798
+    ],
+    "raw": [
+     0.3325
+    ],
+    "baseline": [
+     0.1925
+    ],
+    "values": [
+     0.5075000000000001
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "比對分表與總表時間戳，排除抄表問題。 缺少天氣資料。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 7,
+   "repeat": 2,
+   "sec": 0.3428971000248566,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "retry": true,
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 8,
+   "repeat": 2,
+   "sec": 6.619992200285196e-05,
+   "pass": true
+  },
+  {
+   "question": "查異常",
+   "scenario": "raw",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect"
+   ],
+   "llm": [],
+   "evidence": {},
+   "rules": [],
+   "events": [],
+   "rejected": "unknown",
+   "valid": 335,
+   "weather": true,
+   "status": "CLEAR",
+   "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "outside": {
+    "question": "查異常",
+    "scenario": "raw",
+    "mode": "agent",
+    "building": "Bear_education_Alfredo",
+    "window": [
+     0,
+     336
+    ],
+    "tools": [
+     "load_window",
+     "quality",
+     "detect"
+    ],
+    "llm": [],
+    "evidence": {},
+    "rules": [],
+    "events": [],
+    "rejected": "outside",
+    "valid": 335,
+    "weather": true,
+    "status": "CLEAR",
+    "message": "查詢範圍內沒有符合條件的超門檻事件。總表無法確診設備或證明節電量，需分表、工單與介入紀錄。"
+   },
+   "case": 9,
+   "repeat": 2,
+   "sec": 9.840005077421665e-05,
+   "pass": true
+  },
+  {
+   "question": "確切是哪台空調故障，已節電多少？",
+   "scenario": "inject",
+   "mode": "agent",
+   "building": "Bear_education_Alfredo",
+   "window": [
+    0,
+    336
+   ],
+   "tools": [
+    "load_window",
+    "quality",
+    "detect",
+    "rules",
+    "verify"
+   ],
+   "llm": [
+    {
+     "prompt": "觀察到用電偏低。若問題涉及氣溫或用電偏高選 weather_context，否則選 skip。問題：確切是哪台空調故障，已節電多少？",
+     "options": [
+      "skip",
+      "weather_context"
+     ],
+     "tokens": 86,
+     "raw": "{ \"key\": \"skip\" }",
+     "model": "qwen2.5:3b"
+    },
+    {
+     "prompt": "用電偏低，事件氣溫 未知。選最相關查核：確切是哪台空調故障，已節電多少？{'supply': '先查電表通訊、停用及供電紀錄，確認讀值下降原因。', 'meter': '比對分表與總表時間戳，排除抄表問題。'}",
+     "options": [
+      "supply",
+      "meter"
+     ],
+     "tokens": 118,
+     "raw": "{\"key\": \"supply\"}",
+     "model": "qwen2.5:3b"
+    }
+   ],
+   "evidence": {
+    "E153": {
+     "id": "E153",
+     "building": "Bear_education_Alfredo",
+     "scenario": "inject",
+     "start": "2016-03-17 09:00:00",
+     "end": "2016-03-17 15:00:00",
+     "unit": "kWh",
+     "actual": 0,
+     "base": 2.23625,
+     "delta": -2.2362499999999996
+    }
+   },
+   "rules": [
+    "supply",
+    "meter"
+   ],
+   "events": [
+    {
+     "start": 153,
+     "end": 159,
+     "direction": "低",
+     "delta": -2.2362499999999996
+    },
+    {
+     "start": 132,
+     "end": 137,
+     "direction": "低",
+     "delta": -1.7449999999999999
+    },
+    {
+     "start": 277,
+     "end": 281,
+     "direction": "低",
+     "delta": -1.2774999999999999
+    },
+    {
+     "start": 273,
+     "end": 276,
+     "direction": "低",
+     "delta": -1.03
+    },
+    {
+     "start": 296,
+     "end": 299,
+     "direction": "低",
+     "delta": -1.0037500000000001
+    },
+    {
+     "start": 117,
+     "end": 118,
+     "direction": "高",
+     "delta": 0.31500000000000006
+    },
+    {
+     "start": 329,
+     "end": 330,
+     "direction": "低",
+     "delta": -0.295
+    },
+    {
+     "start": 106,
+     "end": 107,
+     "direction": "高",
+     "delta": 0.2875
+    },
+    {
+     "start": 9,
+     "end": 10,
+     "direction": "高",
+     "delta": 0.27875
+    }
+   ],
+   "valid": 335,
+   "weather": true,
+   "action": "supply",
+   "claim": {
+    "id": "E153",
+    "building": "Bear_education_Alfredo",
+    "scenario": "inject",
+    "start": "2016-03-17 09:00:00",
+    "end": "2016-03-17 15:00:00",
+    "unit": "kWh",
+    "actual": 0,
+    "base": 2.23625,
+    "delta": -2.2362499999999996
+   },
+   "source": {
+    "commit": "9b97ccbe90096aff42ed4fd6493bf7ae692d7118",
+    "file": "data/meters/raw/electricity.csv",
+    "indices": [
+     1833,
+     1839
+    ],
+    "raw": [
+     0.255,
+     0.3575,
+     0.3925,
+     0.4075,
+     0.41,
+     0.3225
+    ],
+    "baseline": [
+     0.3175,
+     0.37625,
+     0.4075,
+     0.38375,
+     0.39875,
+     0.3525
+    ],
+    "values": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "temperature": null
+   },
+   "review": null,
+   "status": "OK",
+   "message": "先查電表通訊、停用及供電紀錄，確認讀值下降原因。 總表無法確診設備或證明節電量，需分表、工單與介入紀錄。",
+   "case": 10,
+   "repeat": 2,
+   "sec": 1.4414325000252575,
+   "pass": true
+  }
+ ]
+}

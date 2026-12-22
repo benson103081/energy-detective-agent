@@ -1,0 +1,7 @@
+{
+ "id": true,
+ "building": true,
+ "unit": true,
+ "start": true,
+ "delta": true
+}

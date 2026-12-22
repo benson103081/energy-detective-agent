@@ -1,140 +1,250 @@
-"""Build proposal DOCX/HTML and editable PPTX plus a PDF preview, without Office."""
-from pathlib import Path
-import re, json, html, zipfile, os
-from xml.sax.saxutils import escape as X
-import fitz
-import markdown
+"""Typeset the same reviewed content in editable Office and standalone web formats."""
+from docx import Document
+from docx.enum.section import WD_ORIENT, WD_SECTION
+from docx.shared import Pt, RGBColor, Mm
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.text import WD_TAB_ALIGNMENT
+from html import escape
+from base64 import b64encode
+from paper import *
+from figures import diagrams
 
-ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'deliverables'; OUT.mkdir(exist_ok=True)
-W,H=960,540
-NS='http://schemas.openxmlformats.org'
-PKG='http://schemas.openxmlformats.org/package/2006/relationships'
+NAVY='102D40'
+GREEN='006E62'
+GRAY='45606F'
+PALE='E3F3EF'
+WHITE='FFFFFF'
+ORANGE='B5471D'
+FONT='Microsoft JhengHei'
+W=483
 
-def rels(entries):
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="'+PKG+'">'+''.join(f'<Relationship Id="rId{i}" Type="{NS}/officeDocument/2006/relationships/{typ}" Target="{target}"/>' for i,typ,target in entries)+'</Relationships>'
+def xml(name,**attrs):
+    x=OxmlElement('w:'+name)
+    for key,v in attrs.items():
+        x.set(qn('w:'+key),str(v))
+    return x
 
-def rect(x,y,w,h,text='',size=20,fill='FFFFFF',color='172D43',line=None):
-    return dict(x=x,y=y,w=w,h=h,text=text,size=size,fill=fill,color=color,line=line)
+def style(run,size=11,color=NAVY,bold=False,font=FONT):
+    run.font.name=font
+    run._element.rPr.rFonts.set(qn('w:eastAsia'),FONT)
+    run.font.size=Pt(size)
+    run.font.color.rgb=RGBColor.from_string(color)
+    run.font.bold=bold
 
-def shape(o,i):
-    x,y,w,h=[int(o[k]*12700) for k in ['x','y','w','h']]
-    fill=f'<a:solidFill><a:srgbClr val="{o["fill"]}"/></a:solidFill>' if o['fill'] else '<a:noFill/>'
-    ln=f'<a:ln w="12700"><a:solidFill><a:srgbClr val="{o["line"]}"/></a:solidFill></a:ln>' if o['line'] else '<a:ln><a:noFill/></a:ln>'
-    paras=''.join('<a:p><a:pPr marL="0" marR="0"><a:lnSpc><a:spcPct val="115000"/></a:lnSpc></a:pPr><a:r><a:rPr lang="zh-TW" sz="'+str(int(o['size']*100))+'"><a:solidFill><a:srgbClr val="'+o['color']+'"/></a:solidFill><a:latin typeface="Microsoft JhengHei"/><a:ea typeface="Microsoft JhengHei"/></a:rPr><a:t>'+X(t)+'</a:t></a:r><a:endParaRPr lang="zh-TW"/></a:p>' for t in o['text'].split('\n'))
-    if o['text'] in ['→','↓','←']:
-        x-=76200; w+=152400
-    return f'<p:sp><p:nvSpPr><p:cNvPr id="{i}" name="Text {i}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="{x}" y="{y}"/><a:ext cx="{w}" cy="{h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>{fill}{ln}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="76200" tIns="50800" rIns="76200" bIns="50800"/><a:lstStyle/>{paras}</p:txBody></p:sp>'
+def paragraph(parent,text='',size=11,color=NAVY,bold=False,pre=0,post=5,
+              line=None,shade='',heading=False,first=False,font=FONT,new=False):
+    p=parent.paragraphs[0] if first else parent.add_paragraph()
+    if first:
+        p.style='Normal'
+    if heading:
+        p.style='Heading 1'
+    pf=p.paragraph_format
+    pf.space_before=Pt(pre)
+    pf.space_after=Pt(post)
+    pf.line_spacing=Pt(line or size*1.57)
+    pf.keep_with_next=False
+    pf.widow_control=False
+    pf.page_break_before=new
+    prop=p._p.get_or_add_pPr()
+    prop.append(xml('snapToGrid',val=0))
+    if shade:
+        prop.append(xml('shd',fill=shade))
+        pf.left_indent=Pt(7)
+        pf.right_indent=Pt(7)
+    if text:
+        style(p.add_run(text),size,color,bold,font)
+    return p
 
-EMPTY='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>'
-PNS=f'xmlns:a="{NS}/drawingml/2006/main" xmlns:r="{NS}/officeDocument/2006/relationships" xmlns:p="{NS}/presentationml/2006/main"'
+def link(p,text,url,size):
+    node=OxmlElement('w:hyperlink')
+    node.set(qn('r:id'),p.part.relate_to(url,RT.HYPERLINK,is_external=True))
+    r=p.add_run(text)
+    style(r,size,GREEN)
+    node.append(r._r)
+    p._p.append(node)
 
-def deck(slides):
-    pdf=fitz.open(); overflows=[]
-    # Optional local font; default works on Windows, macOS and Linux without Office.
-    font_path = os.environ.get('ENERGY_DOC_FONT')
-    pdf_font = fitz.Font(fontfile=font_path) if font_path else fitz.Font('cjk')
-    with zipfile.ZipFile(OUT/'Proposal.pptx','w',zipfile.ZIP_DEFLATED) as z:
-        overrides=[('/ppt/presentation.xml','presentationml.presentation.main'),('/ppt/slideMasters/slideMaster1.xml','presentationml.slideMaster'),('/ppt/slideLayouts/slideLayout1.xml','presentationml.slideLayout'),('/ppt/theme/theme1.xml','theme')]
-        overrides += [(f'/ppt/slides/slide{i}.xml','presentationml.slide') for i in range(1,len(slides)+1)]
-        z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+''.join(f'<Override PartName="{p}" ContentType="application/vnd.openxmlformats-officedocument.{t}+xml"/>' for p,t in overrides)+'</Types>')
-        z.writestr('_rels/.rels',rels([(1,'officeDocument','ppt/presentation.xml')]))
-        z.writestr('ppt/presentation.xml',f'<p:presentation {PNS}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>'+''.join(f'<p:sldId id="{255+i}" r:id="rId{i+1}"/>' for i in range(1,len(slides)+1))+f'</p:sldIdLst><p:sldSz cx="{W*12700}" cy="{H*12700}" type="screen16x9"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>')
-        z.writestr('ppt/_rels/presentation.xml.rels',rels([(1,'slideMaster','slideMasters/slideMaster1.xml')]+[(i+1,'slide',f'slides/slide{i}.xml') for i in range(1,len(slides)+1)]))
-        clr='<p:clrMap accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" bg1="lt1" bg2="lt2" folHlink="folHlink" hlink="hlink" tx1="dk1" tx2="dk2"/>'
-        z.writestr('ppt/slideMasters/slideMaster1.xml',f'<p:sldMaster {PNS}><p:cSld><p:spTree>{EMPTY}</p:spTree></p:cSld>{clr}<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>')
-        z.writestr('ppt/slideMasters/_rels/slideMaster1.xml.rels',rels([(1,'slideLayout','../slideLayouts/slideLayout1.xml'),(2,'theme','../theme/theme1.xml')]))
-        z.writestr('ppt/slideLayouts/slideLayout1.xml',f'<p:sldLayout {PNS} type="blank" preserve="1"><p:cSld name="Blank"><p:spTree>{EMPTY}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>')
-        z.writestr('ppt/slideLayouts/_rels/slideLayout1.xml.rels',rels([(1,'slideMaster','../slideMasters/slideMaster1.xml')]))
-        colors={'dk1':'000000','lt1':'FFFFFF','dk2':'172D43','lt2':'F3F6FA','accent1':'087E8B','accent2':'EAAD47','accent3':'3274A1','accent4':'8A6496','accent5':'59866C','accent6':'B66B5B','hlink':'0563C1','folHlink':'954F72'}
-        theme='<a:theme xmlns:a="'+NS+'/drawingml/2006/main" name="Energy"><a:themeElements><a:clrScheme name="Energy">'+''.join(f'<a:{k}><a:srgbClr val="{v}"/></a:{k}>' for k,v in colors.items())+'</a:clrScheme><a:fontScheme name="Energy"><a:majorFont><a:latin typeface="Microsoft JhengHei"/><a:ea typeface="Microsoft JhengHei"/><a:cs typeface="Arial"/></a:majorFont><a:minorFont><a:latin typeface="Microsoft JhengHei"/><a:ea typeface="Microsoft JhengHei"/><a:cs typeface="Arial"/></a:minorFont></a:fontScheme><a:fmtScheme name="Energy"><a:fillStyleLst>'+('<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'*3)+'</a:fillStyleLst><a:lnStyleLst>'+('<a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln>'*3)+'</a:lnStyleLst><a:effectStyleLst>'+('<a:effectStyle><a:effectLst/></a:effectStyle>'*3)+'</a:effectStyleLst><a:bgFillStyleLst>'+('<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'*3)+'</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>'
-        z.writestr('ppt/theme/theme1.xml',theme)
-        for i,s in enumerate(slides,1):
-            objects=[rect(0,0,W,H,fill='F3F6FA'),rect(0,0,12,H,fill='087E8B'),rect(34,22,892,60,s['title'],28,fill=None)]+s['objects']+[rect(36,508,880,24,f'ENERGY DETECTIVE  |  PROPOSAL    {i:02d} / {len(slides):02d}    '+s.get('source',''),9,fill=None,color='536579')]
-            z.writestr(f'ppt/slides/slide{i}.xml',f'<p:sld {PNS}><p:cSld><p:spTree>{EMPTY}'+''.join(shape(o,j+2) for j,o in enumerate(objects))+'</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>')
-            z.writestr(f'ppt/slides/_rels/slide{i}.xml.rels',rels([(1,'slideLayout','../slideLayouts/slideLayout1.xml')]))
-            page=pdf.new_page(width=W,height=H)
-            for o in objects:
-                rr=fitz.Rect(o['x'],o['y'],o['x']+o['w'],o['y']+o['h'])
-                rgb=lambda c: tuple(int(c[k:k+2],16)/255 for k in (0,2,4))
-                if o['fill'] or o['line']: page.draw_rect(rr,color=rgb(o['line']) if o['line'] else None,fill=rgb(o['fill']) if o['fill'] else None)
-                if o['text']:
-                    page.insert_font(fontname='mj',fontbuffer=pdf_font.buffer)
-                    inset=(0,0,0,0) if o['text'] in ['→','↓','←'] else (6,4,-6,-4)
-                    avail=page.insert_textbox(rr+inset,o['text'],fontname='mj',fontsize=o['size'],color=rgb(o['color']),lineheight=1.15)
-                    if avail<0: overflows.append((i,o['text'][:45],avail))
-    pdf.subset_fonts()
-    pdf.save(OUT/'Proposal-slides.pdf',garbage=4,deflate=True)
-    for i in range(len(slides)):
-        if slides[i].get('diagram'):
-            p=pdf[i]; clip=fitz.Rect(28,85,932,496)
-            p.get_pixmap(matrix=fitz.Matrix(2,2),clip=clip).save(ROOT/'assets'/f'{slides[i]["diagram"]}.png')
-    pdf.close()
-    if overflows: raise RuntimeError('Text overflow: '+repr(overflows))
+def grid(doc,widths,rows,size):
+    assert sum(widths)==100 and all(len(row)==len(widths) for row in rows),rows[0]
+    tab=doc.add_table(rows=0,cols=len(widths))
+    tab.autofit=False
+    pr=tab._tbl.tblPr
+    margin=xml('tblCellMar')
+    for side in ['left','right','top','bottom']:
+        margin.append(xml(side,w=75 if side in ('left','right') else 105,type='dxa'))
+    pr.append(margin)
+    for col,w in zip(tab.columns,widths):
+        col.width=Pt(W*w/100)
+    for i,row in enumerate(rows):
+        tr=tab.add_row()
+        props=tr._tr.get_or_add_trPr()
+        props.append(xml('cantSplit'))
+        if i==0:
+            props.append(xml('tblHeader'))
+        for j,(cell,t,w) in enumerate(zip(tr.cells,row,widths)):
+            cell.width=Pt(W*w/100)
+            cell.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            keycol=j==0 or (j==2 and rows[0][0]=='組員')
+            shade=NAVY if not i else ('E2F2EE' if keycol else 'F0F5F6' if i%2 else 'FAFBFB')
+            cell._tc.get_or_add_tcPr().append(xml('shd',fill=shade))
+            paragraph(cell,t,size,WHITE if not i else GREEN if keycol else NAVY,
+                      i==0 or keycol,0,0,size*1.41,first=True)
+    paragraph(doc,'',2,post=0,line=4)
 
-def clean(s):
-    s=re.sub(r'\[([^\]]+)\]\(([^)]+)\)',r'\1 (\2)',s)
-    return s.replace('**','').replace('`','')
+def image(doc,name,alt='',w=W-1):
+    p=paragraph(doc,'',post=3,line=12)
+    p.paragraph_format.line_spacing=1.0
+    pic=p.add_run().add_picture(str(ASSETS/(name+'.png')),width=Pt(w))
+    pic._inline.docPr.set('descr',alt or name)
 
-def blocks(md):
-    lines=md.splitlines(); i=0
-    while i<len(lines):
-        t=lines[i]
-        if t.startswith('```'):
-            lang=t[3:].strip(); content=[]; i+=1
-            while i<len(lines) and not lines[i].startswith('```'): content.append(lines[i]); i+=1
-            yield ('code',lang,'\n'.join(content))
-        elif t.startswith('|'):
-            rows=[]
-            while i<len(lines) and lines[i].startswith('|'):
-                cells=[clean(x.strip()) for x in lines[i].strip('|').split('|')]
-                if not all(re.fullmatch(r'[:\- ]+',c) for c in cells): rows.append(cells)
-                i+=1
-            yield ('table',rows); continue
-        elif t.strip():
-            m=re.match(r'^(#{1,6})\s+(.*)',t)
-            yield ('heading',len(m[1]),clean(m[2])) if m else ('p',clean(t))
-        i+=1
+def create(label):
+    doc=Document()
+    doc.core_properties.title=TITLE+' | '+label
+    doc.core_properties.author='第 3 組'
+    doc.core_properties.last_modified_by='第 3 組'
+    doc.core_properties.comments=''
+    sec=doc.sections[0]
+    sec.page_width=Mm(210)
+    sec.page_height=Mm(297)
+    sec.top_margin=Mm(21)
+    sec.bottom_margin=Mm(19)
+    sec.left_margin=sec.right_margin=Pt(55.5)
+    sec.header_distance=Mm(10)
+    sec.footer_distance=Mm(9)
+    p=paragraph(sec.header,'ENERGY DETECTIVE     /     '+label+'\t物聯網數據分析與應用     •     第 3 組',9,GREEN,True,first=True)
+    p.paragraph_format.tab_stops.add_tab_stop(Pt(482),WD_TAB_ALIGNMENT.RIGHT)
+    p=paragraph(sec.footer,'建築用電異常調查 AI Agent     /     2026.12\t',9,GRAY,first=True)
+    p.paragraph_format.tab_stops.add_tab_stop(Pt(482),WD_TAB_ALIGNMENT.RIGHT)
+    p._p.append(xml('fldSimple',instr='PAGE'))
+    return doc
 
-def document(md):
-    # Resolve reference links for Word, retaining full URLs in the exported document.
-    references=dict(re.findall(r'^\[([^\]]+)\]:\s*(\S+)\s*$',md,re.M))
-    md=re.sub(r'^\[[^\]]+\]:\s*\S+\s*$', '', md, flags=re.M)
-    md=re.sub(r'\[([^\]]+)\]\[([^\]]+)\]',lambda m: '['+m[1]+']('+references.get(m[2],m[2])+')',md)
-    body=[]; web=[]; imgs=[]; diagram_count=0
-    def para(t,size=22,bold=False):
-        return '<w:p><w:pPr><w:spacing w:after="100"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Microsoft JhengHei"/><w:sz w:val="'+str(size)+'"/>'+('<w:b/>' if bold else '')+'</w:rPr><w:t xml:space="preserve">'+X(t)+'</w:t></w:r></w:p>'
-    for b in blocks(md):
-        if b[0]=='heading':
-            body.append(para(b[2],max(23,36-3*b[1]),True)); web.append(f'<h{min(b[1],6)}>{html.escape(b[2])}</h{min(b[1],6)}>')
-        elif b[0]=='p': body.append(para(b[1])); web.append('<p>'+html.escape(b[1])+'</p>')
-        elif b[0]=='table':
-            rows=b[1]; body.append('<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>'+''.join(f'<w:{x} w:val="single" w:sz="4" w:color="CBD5E1"/>' for x in ['top','left','bottom','right','insideH','insideV'])+'</w:tblBorders></w:tblPr>'+''.join('<w:tr>'+''.join('<w:tc><w:tcPr><w:tcW w:w="'+str(9500//len(row))+'" w:type="dxa"/></w:tcPr>'+para(cell,16,j==0)+'</w:tc>' for cell in row)+'</w:tr>' for j,row in enumerate(rows))+'</w:tbl>')
-            web.append('<table>'+''.join('<tr>'+''.join(('<th>' if j==0 else '<td>')+html.escape(c)+('</th>' if j==0 else '</td>') for c in row)+'</tr>' for j,row in enumerate(rows))+'</table>')
-        elif b[0]=='code' and b[1]=='mermaid':
-            name=['architecture','flowchart'][min(diagram_count,1)]; diagram_count+=1
-            imgs.append(name); idx=len(imgs); cx,cy=5800000,2637000
-            body.append(f'<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{idx}" name="{name}"/><a:graphic><a:graphicData uri="{NS}/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="{idx}" name="{name}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId{idx}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
-            web.append(f'<img src="../assets/{name}.png" alt="{name}">')
-        else:
-            for line in b[2].splitlines(): body.append(para(line,18))
-            web.append('<pre>'+html.escape(b[2])+'</pre>')
-    css='body{font:15px/1.75 "Microsoft JhengHei",sans-serif;max-width:1100px;margin:40px auto;color:#172d43;padding:0 24px}h1,h2,h3{color:#087e8b}table{border-collapse:collapse;width:100%;font-size:12px;margin:16px 0}td,th{border:1px solid #cbd5e1;padding:7px;vertical-align:top;overflow-wrap:anywhere}th{background:#e6f1f2}pre{white-space:pre-wrap;background:#f3f6fa;padding:16px}img{width:100%}p{overflow-wrap:anywhere}@media print{body{margin:0;font-size:11pt}h2,h3{break-after:avoid}tr,img{break-inside:avoid}}'
-    # Use proper Markdown rendering for lists, links, tables and source references.
-    html_md=md
-    for diagram in ['architecture','flowchart']:
-        html_md=re.sub(r'```mermaid\n.*?\n```',f'![{diagram}](../assets/{diagram}.png)',html_md,count=1,flags=re.S)
-    rendered=markdown.markdown(html_md,extensions=['tables','fenced_code'])
-    (OUT/'Proposal.html').write_text('<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Energy Detective 專題提案</title><style>'+css+'</style></head><body>'+rendered+'</body></html>',encoding='utf-8')
-    with zipfile.ZipFile(OUT/'Proposal.docx','w',zipfile.ZIP_DEFLATED) as z:
-        z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
-        z.writestr('_rels/.rels',rels([(1,'officeDocument','word/document.xml')]))
-        z.writestr('word/document.xml',f'<w:document xmlns:w="{NS}/wordprocessingml/2006/main" xmlns:r="{NS}/officeDocument/2006/relationships" xmlns:wp="{NS}/drawingml/2006/wordprocessingDrawing" xmlns:a="{NS}/drawingml/2006/main" xmlns:pic="{NS}/drawingml/2006/picture"><w:body>'+''.join(body)+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" w:left="1000"/></w:sectPr></w:body></w:document>')
-        z.writestr('word/_rels/document.xml.rels',rels([(i,'image',f'media/{n}.png') for i,n in enumerate(imgs,1)]))
-        for n in set(imgs): z.write(ROOT/'assets'/f'{n}.png',f'word/media/{n}.png')
+def word(final,pages):
+    doc=create('TECHNICAL WHITE PAPER' if final else 'PROJECT PROPOSAL')
+    paragraph(doc,'TECHNICAL WHITE PAPER     /     期末技術白皮書' if final else 'PROJECT PROPOSAL     /     期末專題提案',14,GREEN,True,21,15)
+    paragraph(doc,'Energy Detective',38,NAVY,True,0,0,56)
+    paragraph(doc,'建築用電異常調查 AI Agent',25,NAVY,True,0,18,42)
+    image(doc,'event' if final else 'concept','晚間電量與同時段基準' if final else '三天用電型態示意')
+    paragraph(doc,'綠色為原始電量，白線為分時基準。橘色僅標出測試副本中額外增加的電量。' if final else '概念示意　｜　相同時段的歷史用電型態可作為比較起點。',9,GRAY,False,2,18)
+    paragraph(doc,'晚上九點，這棟樓的用電值得追查嗎？',17,GREEN,True,0,5)
+    paragraph(doc,'同一棟教學大樓，晚上的用電比白天少，離平常的用量卻更遠。我們從這一小時開始，追查一則警示怎麼產生，以及代理人為什麼查對氣溫卻選錯建議。' if final else '從一棟教學大樓的晚間用電出發，設計能辨認偏差、查找證據並交代限制的調查工具，讓值班人員知道下一步該調閱哪一份紀錄。',12,NAVY,False,0,15)
+    paragraph(doc,'第 3 組　 /　 '+'　　　'.join(TEAM),12,NAVY,True,9,9,24,shade=PALE)
+    paragraph(doc,'閱讀索引',12,GREEN,True,14)
+    index=('02　摘要    /    03　緒論    /    04　相關研究    /    05　領域判斷    /    07　系統設計\n'+
+           ('11　實驗設計    /    12　結果    /    16　結論    /    17　附錄    /    22　參考文獻\n23　DIC3 專題解析    /    25　研究資訊圖表' if final else '11　實驗設計    /    12　驗收    /    13　預期貢獻    /    14　附錄    /    18　參考文獻'))
+    paragraph(doc,index,10.5,GRAY)
+    p=paragraph(doc,'',pre=8)
+    link(p,REPO,REPO,10)
+    for page,(tag,title,blocks) in enumerate(pages,2):
+        if final and page==25:
+            sec=doc.add_section(WD_SECTION.NEW_PAGE)
+            sec.orientation=WD_ORIENT.LANDSCAPE
+            sec.page_width=Mm(297)
+            sec.page_height=Mm(210)
+            sec.left_margin=sec.right_margin=Pt(60)
+            sec.top_margin=Pt(18)
+            sec.bottom_margin=Pt(40)
+            sec.header.is_linked_to_previous=False
+            sec.footer.is_linked_to_previous=False
+            sec.footer_distance=Pt(14)
+            p=paragraph(sec.footer,title+'     /     '+blocks[0][2]+'\t',9,GRAY,first=True)
+            p.paragraph_format.tab_stops.add_tab_stop(Pt(720),WD_TAB_ALIGNMENT.RIGHT)
+            p._p.append(xml('fldSimple',instr='PAGE'))
+            image(doc,'Infographic',blocks[0][2],720)
+            continue
+        paragraph(doc,tag,11,GREEN,True,0,7,new=True)
+        paragraph(doc,title,23,NAVY,True,0,17,37,heading=True)
+        for b in blocks:
+            if isinstance(b,str):
+                paragraph(doc,b,12,post=8,line=20.5)
+            elif b[0]=='sub':
+                paragraph(doc,b[1],14,GREEN,True,11,5,23)
+            elif b[0]=='call':
+                paragraph(doc,b[1],12,GREEN,True,12,8,22,shade=PALE)
+            elif b[0]=='table':
+                grid(doc,b[1],b[2],b[3]+(1.4 if 'ARTICLE SUMMARY' in tag else 0 if final and page==14 else 0.5))
+            elif b[0]=='code':
+                paragraph(doc,'\n'.join(b[1]),10,NAVY,False,3,6,15,shade='EFF4F6',font='Consolas')
+            elif b[0]=='fig':
+                image(doc,b[1],b[2])
+                paragraph(doc,b[2],9.5,GRAY,False,1,6)
+            elif b[0]=='ref':
+                p=paragraph(doc,b[1]+'    ',11,NAVY,True,5,8,18)
+                link(p,b[2],b[3],11)
+    doc.save(REVIEW/'Report.docx' if final else OUT/'Proposal.docx')
+
+def web(name,pages):
+    def img(key,caption):
+        data=b64encode((ASSETS/(key+'.png')).read_bytes()).decode()
+        return '<figure><img alt="'+escape(caption)+'" src="data:image/png;base64,'+data+'"><figcaption>'+escape(caption)+'</figcaption></figure>'
+    md=['# '+TITLE,'第 3 組　｜　物聯網數據分析與應用','　 /　 '.join(TEAM)]
+    edition='期末技術白皮書' if name=='Report' else '專題提案'
+    cover=img('event','三月十五日的原始讀值。橘色為人工測試增量，白線為分時基準。') if name=='Report' else img('concept','三天的用電型態概念示意。')
+    md[0]+='　｜　'+edition
+    md.append('![調查情境](../assets/'+('event' if name=='Report' else 'concept')+'.png)')
+    sections=[]
+    links=[]
+    for i,(tag,title,blocks) in enumerate(pages,1):
+        links.append(f'<a href="#p{i}">{i+1:02}　{escape(title)}</a>')
+        lines=[f'<section id="p{i}"><small>{tag}</small><h2>{title}</h2>']
+        md.append(f'## {tag}　{title}')
+        for b in blocks:
+            if isinstance(b,str):
+                md.append(b)
+                lines.append('<p>'+escape(b)+'</p>')
+            elif b[0] in ('sub','call'):
+                t='h3' if b[0]=='sub' else 'blockquote'
+                md.append(('### ' if t=='h3' else '> ')+b[1])
+                lines.append('<'+t+'>'+escape(b[1])+'</'+t+'>')
+            elif b[0]=='table':
+                rows=b[2]
+                text=['| '+' | '.join(row)+' |' for row in rows]
+                text.insert(1,'|'+'---|'*len(rows[0]))
+                md.append('\n'.join(text))
+                lines.append('<div class="scroll"><table>')
+                for j,row in enumerate(rows):
+                    t='td' if j else 'th'
+                    lines.append('<tr>'+''.join('<'+t+'>'+escape(cell)+'</'+t+'>' for cell in row)+'</tr>')
+                lines.append('</table></div>')
+            elif b[0]=='fig':
+                md.append(f'![{b[2]}](../assets/{b[1]}.png)')
+                lines.append(img(b[1],b[2]))
+            elif b[0]=='code':
+                text='\n'.join(b[1])
+                md.append('~~~text\n'+text+'\n~~~')
+                lines.append('<pre>'+escape(text)+'</pre>')
+            elif b[0]=='ref':
+                lines.append(f'<p><b>{b[1]}</b>　<a href="{b[3]}">{escape(b[2])}</a></p>')
+                md.append(f'- {b[1]} [{b[2]}]({b[3]})')
+        sections.append(''.join(lines)+'</section>')
+    (ROOT/'research'/('proposal_source.md' if name=='Proposal' else 'final_report.md')).write_text('\n\n'.join(md)+'\n',encoding='utf-8')
+    head='''<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy Detective</title><style>
+*{box-sizing:border-box}body{font:17px/1.82 "Segoe UI","Microsoft JhengHei",sans-serif;margin:0;color:#102d40;background:#edf3f3}
+header{background:#102d40;color:white;padding:44px 6%}header small{color:#79e2c6}header figure{max-width:800px;margin-bottom:0}header figcaption{color:#c3e9e0}h1{line-height:1.3;font-size:clamp(26px,4vw,48px)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:25px;max-width:1400px;margin:24px auto;padding:0 22px}
+nav{position:sticky;top:20px;max-height:95vh;overflow:auto;align-self:start}a{color:#00695f;text-underline-offset:4px;overflow-wrap:anywhere}
+header{padding-bottom:24px}nav a{display:block;text-decoration:none;padding:6px 0;font-size:14px}nav a:hover{text-decoration:underline}
+section{padding:clamp(20px,4vw,54px);background:white;margin-bottom:18px;border-radius:9px;scroll-margin-top:14px}
+h2{font-size:1.6em;line-height:1.45;margin:8px 0 24px}h3,small{color:#006e62;font-weight:700}h3{margin-bottom:5px}p{margin:4px 0 16px}
+blockquote,pre{padding:15px 20px;margin:15px 0;background:#e5f4ee;border-left:4px solid #007563;font-weight:bold}
+figure{margin:22px 0}img{display:block;width:100%;height:auto}figcaption{font-size:14px;color:#486170}
+.scroll,pre{overflow:auto}pre{font:15px/1.6 Consolas,monospace}table{font-size:15px;width:100%;border-collapse:collapse;line-height:1.6}
+th,td{padding:11px 10px;min-width:74px;text-align:left}tr:nth-child(even){background:#eff5f5}th{background:#113345;color:white}
+@media(max-width:950px){main{display:block;padding:0 12px}nav{position:static;max-height:230px;margin:20px 0}body{font-size:16px}}
+@media print{@page{size:A4;margin:16mm}body{font-size:10pt;background:white;line-height:1.5}nav{display:none}main{display:block;padding:0}section{break-before:page;padding:0}table,pre{font-size:9pt}th,td{padding:4px;min-width:0}pre{white-space:pre-wrap}tr,figure{break-inside:avoid}*{print-color-adjust:exact}}
+</style></head><body>'''
+    html=head.replace('<title>Energy Detective</title>', '<title>Energy Detective ｜ '+edition+'</title>')+'<header><small>物聯網數據分析與應用　 /　第 3 組　 /　'+('期末技術白皮書' if name=='Report' else '專題提案')+'</small><h1>'+TITLE+'</h1>'+md[2]+cover+'</header><main><nav aria-label="目錄">'+''.join(links)+'</nav><article>'+''.join(sections)+'</article></main></body></html>'
+    (REVIEW/(name+'.html')).write_text(html,encoding='utf8')
 
 if __name__=='__main__':
-    slides=json.loads((ROOT/'scripts/slides.json').read_text(encoding='utf-8'))
-    deck(slides)
-    document((ROOT/'research/proposal_source.md').read_text(encoding='utf-8'))
-    print('Created DOCX, HTML, PPTX, PDF; no PDF text box overflows.')
+    OUT.mkdir(exist_ok=True)
+    REVIEW.mkdir(parents=True,exist_ok=True)
+    diagrams()
+    for final in [False,True]:
+        pages=plan(final)
+        name='Report' if final else 'Proposal'
+        print(name,'target pages',1+len(pages))
+        word(final,pages)
+        web(name,pages)
