@@ -8,9 +8,9 @@
 
 | 需求 | 實作行為 | 可查證據 |
 |---|---|---|
-| 可重算 | 所有數值來自固定 CSV、時間格及 Python 工具 | [資料版本](download.py)、[樣本](results/sample.json)、[結果](results/metrics.json) |
-| 能停止 | 缺欄位補問，區間越界拒絕，電表不足停止，缺天氣降級 | C04–C07、C09 與 [測試](test_project.py) |
-| 有選擇 | 先看偏差，再選是否調氣象，最後限選具前提的建議 | [代理人](agent.py)、[複驗](results/replication.json) |
+| 可重算 | 所有數值來自固定 CSV、時間格及 Python 工具 | [資料版本](src/download.py)、[樣本](results/sample.json)、[結果](results/metrics.json) |
+| 能停止 | 缺欄位補問，區間越界拒絕，電表不足停止，缺天氣降級 | C04–C07、C09 與 [測試](tests/test_project.py) |
+| 有選擇 | 先看偏差，再選是否調氣象，最後限選具前提的建議 | [代理人](src/agent.py)、[複驗](results/replication.json) |
 | 有邊界 | 不由總表確診，不把偏差當節電量 | C10、[報告](deliverables/Report.pdf) 第 15–16、20 頁 |
 
 ## 用一筆查詢驗證整條路徑
@@ -33,7 +33,7 @@
 
 | 模組 | 實作位置 | 契約 |
 |---|---|---|
-| ① 使用者 | [Demo.html](Demo.html) | 六個固定重播，另可透過本機服務自訂問題 |
+| ① 使用者 | [離線展示](demo/Demo.html) | 六個固定重播，另可透過本機服務自訂問題 |
 | ② 查詢 | `app.UI.do_POST`、`agent.investigate` | 僅接收支援的模式與情境，時間採 [a,h)，方向依中文關鍵字判斷 |
 | ③ 受限代理人 | `agent.ask` 與 `investigate` 的 choose | 模型只能回傳候選鍵，無權改寫時間、門檻或執行 Python |
 | ④ 取得資料 | `download.validate`、`analysis_energy.select`、`agent.series` | 固定版本，對齊建築、場址、時間，按情境建立獨立副本 |
@@ -44,9 +44,9 @@
 
 ### Data Flow
 
-`download.py → data/raw → analysis_energy.py → sample.json + metrics.json → agent.py → app.py → Demo.html`
+`src/download.py → data/raw → src/analysis_energy.py → results/sample.json + metrics.json → src/agent.py → src/app.py → demo/Demo.html`
 
-`evaluate.py` 以相同數列跑三種策略。`robustness.py` 另外從已驗證的 CSV 選取跨場址樣本，並針對主案例進行門檻與位置敏感度檢查。展示按鈕讀取原始 CPU 執行紀錄，連線表單才能送出新的調查。
+`src/evaluate.py` 以相同數列跑三種策略。`src/robustness.py` 另外從已驗證的 CSV 選取跨場址樣本，並針對主案例進行門檻與位置敏感度檢查。展示按鈕讀取原始 CPU 執行紀錄，連線表單才能送出新的調查。
 
 ![流程與例外](assets/flowchart.png)
 
@@ -110,7 +110,14 @@ Ollama 的 `qwen2.5:3b`，本機 CPU，temperature 0、seed 42、num_ctx 2048、
 
 ## Implementation Mapping 與 How to Run
 
-從根目錄執行 `python -X utf8 -m unittest -v` 和 `python -X utf8 app.py`。詳見 [README](README.md)。範例 HTTP 請求送至 `http://127.0.0.1:8765/ask`，Content-Type 為 application/json，限 4,096 bytes。
+| 工作 | 入口 |
+|---|---|
+| 下載與驗證三份資料 | [資料說明](data/README.md) · [src/download.py](src/download.py) |
+| 分時基準、事件與敏感度 | [src/analysis_energy.py](src/analysis_energy.py) · [src/robustness.py](src/robustness.py) |
+| 工具決策與查詢服務 | [src/agent.py](src/agent.py) · [src/app.py](src/app.py) |
+| 重跑任務和測試 | [src/evaluate.py](src/evaluate.py) · [核心測試](tests/test_project.py) · [交接測試](tests/test_handover.py) |
+
+從根目錄執行 `python -X utf8 -m unittest -v` 和 `python -X utf8 -m src.app`。詳見 [README](README.md)。範例 HTTP 請求送至 `http://127.0.0.1:8765/ask`，Content-Type 為 application/json，限 4,096 bytes。
 
 ```json
 {"q":"有沒有偏高事件？請查氣溫","mode":"template","scenario":"inject","a":96,"h":120}
@@ -122,4 +129,4 @@ Ollama 的 `qwen2.5:3b`，本機 CPU，temperature 0、seed 42、num_ctx 2048、
 
 [實驗報告](results/REPORT.md) 整理主分析、探索比較、複驗與 C01 失敗。主案例 MAE 改善 10.94%，分時原定注入命中 9/30。100 個種子的中位數為 4/30。固定模板 30/30，兩個模型組各 27/30。五項置錯均遭攔截。原版僅核對登錄副本，複驗增加序列重算。未實施自由書寫報告、任意時間規劃、多輪修復、人工盲審或節能介入。
 
-下一步以未使用時段預先固定門檻及比較組，加入工作單與設備運轉狀態，再進行匿名雙人語意評估。原始研究構想見 [提案方法筆記](research/proposed_scheme.md) 與 [原驗證協議](research/evaluation_protocol.md)。目前規格見 [OpenSpec](openspec/README.md)。
+下一步以未使用時段預先固定門檻及比較組，加入工作單與設備運轉狀態，再進行匿名雙人語意評估。原始研究構想見 [提案方法筆記](docs/research/proposed_scheme.md) 與 [原驗證協議](docs/research/evaluation_protocol.md)。目前規格見 [OpenSpec](openspec/README.md)。

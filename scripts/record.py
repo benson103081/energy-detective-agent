@@ -3,9 +3,13 @@ from pathlib import Path
 import json
 import subprocess as sp
 from playwright.sync_api import sync_playwright
-from app import build, dest
+import sys
 
-tmp=Path('.media')
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.app import build, dest
+
+tmp=ROOT/'.media'
 parts=[(0,10,'兩週保留資料  /  336 個時段，335 筆有效'),
        (0,9,'拖動時間軸追查缺測點，兩週沒有超門檻事件'),
        (1,10,'切換人工注入副本，聚焦偏差最大的偏高事件'),

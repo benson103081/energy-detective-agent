@@ -1,7 +1,9 @@
+"""Fetch the pinned BDG2 source files and validate their checksums."""
 from pathlib import Path
+from . import ROOT
 import hashlib, urllib.request as req
 commit='9b97ccbe90096aff42ed4fd6493bf7ae692d7118'
-raw=Path('data/raw')
+raw=ROOT/'data'/'raw'
 files={'data/metadata/metadata.csv':'992d0b29f24f96ad4332bc4dbb534b7bdd7dd2689aad093f94e93068ecddca02',
 'data/weather/weather.csv':'a8189f1c6acdf3b9933a9e6354b8e7c1278cd56a7075929623a17565d44f04bd',
 'data/meters/raw/electricity.csv':'039d909d8981e2d69eaeb366144e6ab7e84fa5e7e216aee42bddd95384a66418'}
@@ -16,7 +18,7 @@ sources = dict(files, LICENSE='1df42bd84afc40e676a0cbf3d34e30e5151e3f0d995a68b40
 def validate():
     for path,sha in sources.items():
         if not matches(raw/Path(path).name,sha):
-            raise ValueError(f'Missing or modified {path}. Run python download.py first.')
+            raise ValueError(f'Missing or modified {path}. Run python -m src.download first.')
 
 if __name__=='__main__':
     raw.mkdir(exist_ok=True,parents=True)

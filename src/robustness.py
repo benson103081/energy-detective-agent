@@ -1,9 +1,9 @@
 """Exploratory robustness checks. Never refit the primary experiment on test errors."""
 import csv
 from statistics import mean, median
-from analysis_energy import (metadata, number, read, save, valid, merge, exclusion,
+from .analysis_energy import (metadata, number, read, save, valid, merge, exclusion,
                              injections, fit, detect, raw)
-from download import validate
+from .download import validate
 
 
 def sites(times):

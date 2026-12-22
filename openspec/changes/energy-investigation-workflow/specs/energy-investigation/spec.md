@@ -78,7 +78,7 @@
 - **THEN** 拒絕該報告，保留原始正確單位的工具證據
 
 ### Requirement: Registered evaluation cases
-評估 SHALL 依 research/evaluation_protocol.md 固定 C01–C10，三組各重跑三次共 90 次，保存模型回傳鍵名、最終結果與任何備援標記。
+評估 SHALL 依 docs/research/evaluation_protocol.md 固定 C01–C10，三組各重跑三次共 90 次，保存模型回傳鍵名、最終結果與任何備援標記。
 
 #### Scenario: Repeated case evaluation
 - **WHEN** 對相同案例進行三次重跑

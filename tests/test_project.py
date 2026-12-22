@@ -1,6 +1,18 @@
-import unittest,contextlib,io,copy
-from analysis_energy import run
-from evaluate import *
+"""Regression checks for measurements, held-out trials and the local service."""
+import contextlib
+import hashlib
+import io
+import json
+import threading
+import unittest
+import urllib.error
+import urllib.request
+
+from src import ROOT, RESULTS, app, robustness
+from src.agent import B, D, M, Q, T, Y, investigate, review_action, verify, verify_source
+from src.analysis_energy import detect, fit, read, run
+from src.evaluate import cases, passed
+
 class Project(unittest.TestCase):
     def test_metrics(self):
         with contextlib.redirect_stdout(io.StringIO()):
@@ -35,7 +47,6 @@ class Project(unittest.TestCase):
             if i==8:r['outside']=investigate(q,'template',fault='outside')
             self.assertTrue(passed(i,r))
     def test_live(self):
-        import app,threading
         with app.HTTPServer(('127.0.0.1',0),app.UI) as server:
             server.timeout=5
             t=threading.Thread(target=server.handle_request,daemon=True)
@@ -46,14 +57,13 @@ class Project(unittest.TestCase):
             t.join()
 
     def test_replication(self):
-        import robustness, hashlib
-        from pathlib import Path
         data=read('replication.json')
         self.assertEqual(robustness.breakdown(data['runs']),data['summary'])
         self.assertEqual(len(data['runs']),90)
         for name,expected in data['metadata']['source_sha256'].items():
-            lf=Path(name).read_bytes().replace(b'\r\n',b'\n')
-            self.assertIn(expected,{hashlib.sha256(v).hexdigest() for v in (lf,lf.replace(b'\n',b'\r\n'))})
+            # The historical run predates the package layout. Keep its exact inputs.
+            path = RESULTS/'provenance'/(name+'.txt') if name.endswith('.py') else ROOT/name
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected, name)
         for r in data['runs']:
             self.assertEqual(passed(r['case']-1,r),r['pass'])
             self.assertFalse(any(c.get('fallback') for c in r['llm']))
@@ -62,10 +72,9 @@ class Project(unittest.TestCase):
         self.assertEqual(sum('claim' in r for r in data['runs']),36)
 
     def test_sensitivity(self):
-        from robustness import sensitivity,breakdown
         saved=read('robustness.json')
-        self.assertEqual(saved['agents'],breakdown(read('cpu_runs.json')))
-        self.assertEqual(saved['sensitivity'],sensitivity(D['y']))
+        self.assertEqual(saved['agents'],robustness.breakdown(read('cpu_runs.json')))
+        self.assertEqual(saved['sensitivity'],robustness.sensitivity(D['y']))
         for row in saved['sensitivity']:
             self.assertTrue(all(x['n']==30 and 0<=x['new']<=x['hits']<=30 for x in row['runs']))
         self.assertEqual(saved['selected']['Bear']['B1'],M['B1']['mae'])
@@ -91,7 +100,7 @@ class Project(unittest.TestCase):
             self.assertEqual(M['synthetic'][k],Y[k])
 
     def test_quality_and_duplicates(self):
-        from analysis_energy import number, merge, exclusion
+        from src.analysis_energy import number, merge, exclusion
         for x in ('',None,'NaN','-1','inf','error'):
             self.assertIsNone(number(x))
         self.assertEqual(number('-1',temperature=True),-1)
@@ -117,7 +126,7 @@ class Project(unittest.TestCase):
 
     def test_model_fallback_is_not_a_pass(self):
         from unittest.mock import patch
-        with patch('agent.urllib.request.urlopen',side_effect=TimeoutError()):
+        with patch('src.agent.urllib.request.urlopen',side_effect=TimeoutError()):
             r=investigate('查氣溫與偏高',scenario='inject')
         self.assertTrue(r['llm'][0]['fallback'])
         self.assertFalse(passed(0,r))
@@ -131,7 +140,6 @@ class Project(unittest.TestCase):
         self.assertEqual(investigate(' ')['status'],'NEED_INPUT')
 
     def test_api_errors(self):
-        import app,threading,urllib.error
         with app.HTTPServer(('127.0.0.1',0),app.UI) as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True)
             thread.start()

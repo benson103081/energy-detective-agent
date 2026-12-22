@@ -4,8 +4,9 @@ import subprocess as sp
 import wave
 
 def render():
-    tmp=Path('.media')
-    lines=[row.split('|') for row in Path('talk.txt').read_text(encoding='utf8').splitlines()]
+    root=Path(__file__).resolve().parents[1]
+    tmp=root/'.media'
+    lines=[row.split('|') for row in (root/'scripts/talk.txt').read_text(encoding='utf8').splitlines()]
     listing=[]
     audio=[]
     length=0

@@ -12,13 +12,13 @@ os.chdir(ROOT)
 sys.path.insert(0,str(ROOT))
 from paper import plan,articles,questions,algorithm,extra,metrics,rep,refs,TEAM
 from outline import rows
-from robustness import breakdown
-from analysis_energy import read
-from submission import OUTPUTS, write_submission
+from src.robustness import breakdown
+from src.analysis_energy import read
+from submission import OUTPUTS, RUNTIME, write_submission
 
 dest=Path('deliverables')
 review=Path('.media/review')
-demo=Path('Demo.html')
+demo=Path('demo/Demo.html')
 PAGES={'Final':23,'Proposal-slides':27,'Report':25,'Proposal':18,'Script':8,'Infographic':1,'A2Z':1,'DIC3-analysis':2}
 FILES=set(OUTPUTS)
 PROOFS={f'{name}.pdf' for name in PAGES if name not in ('Report','Proposal')} | {
@@ -28,8 +28,8 @@ def artifact(name):
     return (dest if name in FILES else review)/name
 
 BUILD_SOURCES={
-    'talk.txt','assets/dashboard.html','requirements-docs.txt','RefreshVideo.cmd','export.ps1',
-    'deck.py','record.py','film.py','voice.ps1','scripts/office.ps1','scripts/build_all.py',
+    'scripts/talk.txt','assets/dashboard.html','scripts/requirements-docs.txt','scripts/RefreshVideo.cmd','scripts/export.ps1',
+    'scripts/deck.py','scripts/record.py','scripts/film.py','scripts/voice.ps1','scripts/office.ps1','scripts/build_all.py',
     'scripts/build_deliverables.py','scripts/assemble_proposal.py','scripts/figures.py',
     'scripts/paper.py','scripts/outline.py','scripts/finish_slides.py','scripts/slides.json',
     'scripts/slides_base.json','scripts/verify_deliverables.py','scripts/export_analysis.py','scripts/submission.py'
@@ -86,7 +86,7 @@ def office(full):
                     if full:
                         check(movie==(review/'Demo.mp4').read_bytes(),'Demo mismatch')
     done('Five submission files, Office XML and embedded demo')
-    talk=[l.split('|') for l in Path('talk.txt').read_text(encoding='utf8').splitlines()]
+    talk=[l.split('|') for l in Path('scripts/talk.txt').read_text(encoding='utf8').splitlines()]
     check(len(talk)==23 and sum(int(l[2]) for l in talk)==720,'slide count and lecture duration')
     check(talk[11][0]=='12' and int(talk[11][2])==90 and sum(int(l[2]) for l in talk[:11])==315,'Demo placement')
     def editorial(txt,source):
@@ -95,7 +95,7 @@ def office(full):
         check(not bad,(source,bad and bad.group()))
     if full:
         for key in ('final_report.md','proposal_source.md'):
-            editorial((Path('research')/key).read_text(encoding='utf8'),key)
+            editorial((Path('docs/research')/key).read_text(encoding='utf8'),key)
         for f in ('Report.html','Proposal.html','Final.srt'):
             editorial((review/f).read_text(encoding='utf8'),f)
     else:
@@ -197,22 +197,22 @@ class Links(HTMLParser):
         if a.get('src'):self.images.append(a['src'])
 
 def files():
-    for x in sorted(Path('.').iterdir()):
-        if x.is_file() and (x.name=='.gitignore' or x.name in BUILD_SOURCES or x==demo or x.suffix in ('.cmd','.py','.md','.ps1')):
-            yield x
-    for folder in ['assets','docs','openspec','research','scripts','results','deliverables']:
+    # Check only project sources and public files, excluding raw data and local build products.
+    yield from (Path(name) for name in ('README.md', 'DESIGN.md', 'data/README.md') if Path(name).is_file())
+    for folder in ('assets', 'demo', 'docs', 'openspec', 'scripts', 'results', 'src', 'tests', 'deliverables'):
         for x in sorted(Path(folder).rglob('*')):
-            if not x.is_file() or '__pycache__' in x.parts or x.name.startswith('~$'): continue
-            if folder=='deliverables' and (x.parent!=dest or x.name not in FILES):continue
-            if folder=='research' and x.name in ('final_report.md','proposal_source.md'):continue
-            if folder=='results' and x.name not in ('LICENSE','REPORT.md','cpu_runs.json','checks.json','metrics.json','replication.json','robustness.json','sample.json'):continue
-            if folder=='assets' and x.name not in ('architecture.png','flowchart.png','dashboard.html'):continue
-            if folder in ('scripts','research','docs','openspec') and x.suffix not in ('.py','.json','.md','.yaml','.ps1','.txt') and x.name!='.gitkeep':continue
+            if (not x.is_file() or '__pycache__' in x.parts or x.name.startswith('~$')
+                    or x.suffix in ('.pyc', '.zip') or x.name in ('retry_failed.json', 'runs.json', 'rerun.json')):
+                continue
             yield x
+
 
 def links(full):
     paths=set(files())
-    missing=BUILD_SOURCES.difference(p.as_posix() for p in paths)
+    missing=(BUILD_SOURCES | set(RUNTIME)).difference(p.as_posix() for p in paths)
+    front=Path('README.md').read_text(encoding='utf8').split('## Demo')[0]
+    shortcuts=re.findall(r'\]\(deliverables/([^)]+)\)',front)
+    check(shortcuts==list(OUTPUTS),('README navigation order',shortcuts))
     check(not missing,('Missing local build inputs',sorted(missing)))
     for x in paths:
         if x.suffix=='.md':
@@ -239,7 +239,7 @@ def media(clip,full):
         for s in streams:
             check(abs(float(s['duration'])-duration)<.6,(name,s['duration']))
         run(['ffmpeg','-v','error','-xerror','-i',str(path),'-f','null','-'])
-    talk=[x.split('|') for x in Path('talk.txt').read_text(encoding='utf8').splitlines()]
+    talk=[x.split('|') for x in Path('scripts/talk.txt').read_text(encoding='utf8').splitlines()]
     embedded=run(['ffmpeg','-v','error','-i',str(dest/'Final.mp4'),'-map','0:s:0','-f','srt','-'])
     subtitles=embedded.decode('utf-8-sig').replace('\r','').strip()
     if full:
@@ -269,7 +269,7 @@ def compare_frames():
     from PIL import Image,ImageChops,ImageStat
     from record import parts
     demo=[(f'frame{i}',sec) for i,(_,sec,_) in enumerate(parts)]
-    talk=[row.split('|') for row in Path('talk.txt').read_text(encoding='utf8').splitlines()]
+    talk=[row.split('|') for row in Path('scripts/talk.txt').read_text(encoding='utf8').splitlines()]
     lecture=[]
     for n,row in enumerate(talk,1):
         lecture.extend(demo if row[0]=='12' else [(f'slide{n}',int(row[2]))])
@@ -289,7 +289,7 @@ def compare_frames():
 def browser_checks(full):
     from playwright.sync_api import sync_playwright
     from threading import Thread
-    from app import UI,HTTPServer
+    from src.app import UI,HTTPServer
     errors=[]
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel='chrome',headless=True)

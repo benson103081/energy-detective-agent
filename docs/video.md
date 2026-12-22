@@ -47,6 +47,6 @@ https://creativecommons.org/licenses/by-sa/4.0/
 
 ## 提交前檢查
 
-- 從未登入組員帳號的瀏覽器開啟專題倉庫，確認可找到 `DESIGN.md`、`test_project.py`、`results/replication.json` 與 `deliverables/Final.pptx`。
+- 從未登入組員帳號的瀏覽器開啟專題倉庫，確認可找到 `DESIGN.md`、`tests/test_project.py`、`results/replication.json` 與 `deliverables/Final.pptx`。
 - 用老師可存取的方式發布完整影片。需要另上傳字幕時可取用建置後的 `.media/review/Final.srt`，或在專案根目錄執行 `ffmpeg -i deliverables/Final.mp4 -map 0:s:0 Final.srt`。抽查 05:15 展示開始、06:45 切回實驗及 11:41 重現說明。
 - 依當期課程平台公告繳交。專案資料夾沒有影片發布連結或送出紀錄，請勿將本機路徑當成繳交網址。

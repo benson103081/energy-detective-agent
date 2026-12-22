@@ -296,7 +296,7 @@ def make(rows,proposal):
                 tx(46,yy,154,59,a,17,white,True,center=True)
                 tx(226,yy,683,59,b,17,ink)
         elif kind=='last':
-            for j,(a,b,url) in enumerate([('01　看案例','Demo.html　 /　 注入偏高　 /　 E117',None),('02　查數據','results 目錄下的 metrics.json、robustness.json、replication.json',None),('03　讀方法','白皮書第 10 頁重算 E117，第 22 頁提供完整來源。',None),('04　重現','github.com/benson103081/energy-detective-agent',REPO)]):
+            for j,(a,b,url) in enumerate([('01　看案例','demo/Demo.html　 /　 注入偏高　 /　 E117',None),('02　查數據','results 目錄下的 metrics.json、robustness.json、replication.json',None),('03　讀方法','白皮書第 10 頁重算 E117，第 22 頁提供完整來源。',None),('04　重現','github.com/benson103081/energy-detective-agent',REPO)]):
                 y=142+j*73
                 tx(46,y,175,60,a,18,teal,True)
                 tx(211,y,705,60,b,16,ink,url=url)

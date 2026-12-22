@@ -1,6 +1,6 @@
 # Energy Detective 實驗與驗收協議
 
-本頁保留 Proposal 當時的實驗假設、選樣與評分計畫。下方補列期末實際結果與協議差異，逐項程式條件以 [evaluate.py](../evaluate.py) 為準。原始與複驗分列於 [實驗報告](../results/REPORT.md)。
+本頁保留 Proposal 當時的實驗假設、選樣與評分計畫。下方補列期末實際結果與協議差異，逐項程式條件以 [evaluate.py](../../src/evaluate.py) 為準。原始與複驗分列於 [實驗報告](../../results/REPORT.md)。
 
 ## 研究問題與可否證假設
 

@@ -182,7 +182,7 @@ def web(name,pages):
     edition='期末技術白皮書' if name=='Report' else '專題提案'
     cover=img('event','三月十五日的原始讀值。橘色為人工測試增量，白線為分時基準。') if name=='Report' else img('concept','三天的用電型態概念示意。')
     md[0]+='　｜　'+edition
-    md.append('![調查情境](../assets/'+('event' if name=='Report' else 'concept')+'.png)')
+    md.append('![調查情境](../../assets/'+('event' if name=='Report' else 'concept')+'.png)')
     sections=[]
     links=[]
     for i,(tag,title,blocks) in enumerate(pages,1):
@@ -208,7 +208,7 @@ def web(name,pages):
                     lines.append('<tr>'+''.join('<'+t+'>'+escape(cell)+'</'+t+'>' for cell in row)+'</tr>')
                 lines.append('</table></div>')
             elif b[0]=='fig':
-                md.append(f'![{b[2]}](../assets/{b[1]}.png)')
+                md.append(f'![{b[2]}](../../assets/{b[1]}.png)')
                 lines.append(img(b[1],b[2]))
             elif b[0]=='code':
                 text='\n'.join(b[1])
@@ -218,7 +218,9 @@ def web(name,pages):
                 lines.append(f'<p><b>{b[1]}</b>　<a href="{b[3]}">{escape(b[2])}</a></p>')
                 md.append(f'- {b[1]} [{b[2]}]({b[3]})')
         sections.append(''.join(lines)+'</section>')
-    (ROOT/'research'/('proposal_source.md' if name=='Proposal' else 'final_report.md')).write_text('\n\n'.join(md)+'\n',encoding='utf-8')
+    research = ROOT/'docs'/'research'
+    research.mkdir(parents=True, exist_ok=True)
+    (research/('proposal_source.md' if name=='Proposal' else 'final_report.md')).write_text('\n\n'.join(md)+'\n',encoding='utf-8')
     head='''<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Energy Detective</title><style>
 *{box-sizing:border-box}body{font:17px/1.82 "Segoe UI","Microsoft JhengHei",sans-serif;margin:0;color:#102d40;background:#edf3f3}

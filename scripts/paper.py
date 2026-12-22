@@ -191,21 +191,21 @@ def plan(final):
     if final:
         page('附錄 05   /   操作教案     HANDOVER','十分鐘重現晚間用電調查',
             sub('01　開啟無網路的案例'),
-            '用瀏覽器開啟 Demo.html，選「原始資料」。先核對 335 / 336，再將滑桿移至 03-13 02:00。該格沒有值，圖上應保留缺口。改選「注入偏高」，查看原值與注入後的差別。',
+            '開啟 demo/Demo.html，選「原始資料」。核對 335 / 336，將滑桿移至 03-13 02:00。這一格沒有讀值，圖上應保留缺口。再選「注入偏高」比較原值與注入後的差別。',
             sub('02　以原始欄位重算'),
-            '展開事件明細，在 03-15 21:00 確認原值 0.3325。用注入後讀值減基準，應得到 +0.3150 kWh。按「匯出證據」，在 JSON 查找 E117、時間窗、工具順序及 meter。說明為何仍判失敗。',
+            '確認 03-15 21:00 原值為 0.3325 kWh。注入後的讀值減去基準，應為 +0.3150 kWh。按「匯出證據」，在 JSON 查找 E117、工具順序及 meter，解釋 C01 為何失敗。',
             sub('03　比較停止與降級'),
             '「缺測過多」只剩 256 格有效，停止分析。「缺少天氣」仍可分析電表，但停用氣象工具。再切到「要求確診」，指出總表無法回答的部分。',
             sub('04　在專案根目錄執行'),
-            ('code',['python -X utf8 -m unittest -v','python -X utf8 app.py','http://127.0.0.1:8765']),
+            ('code',['python -X utf8 -m unittest -v','python -X utf8 -m src.app','http://127.0.0.1:8765']),
             '自訂查詢時用日期選單指定 03-15，選固定模板可離線運算。使用模型時需本機 Ollama 與 qwen2.5:3b。停止服務用 Ctrl+C。',
-            table([32,68],[['查核目標','檔案或入口'],['主實驗','results/metrics.json、results/cpu_runs.json'],['穩健性及複驗','results/robustness.json、results/replication.json'],['操作與改版','README.md、DESIGN.md、docs/acceptance.md']]),
-            call('課堂檢核　學生能否說明門檻如何計算、指出一個漏失和一個錯誤建議，並提出補證方式？'))
+            table([32,68],[['查核目標','檔案或入口'],['主實驗','results/metrics.json、results/cpu_runs.json'],['穩健性及複驗','results/robustness.json、results/replication.json'],['操作與設計','README.md、DESIGN.md、results/REPORT.md']]),
+            call('課堂檢核　請解釋門檻算法，舉出一次漏報和一項錯誤建議，並說明如何補證。'))
     page('參考文獻   /   REFERENCES','研究與資料來源',
         '點選各條目可開啟原文。預印本依所列版本解讀，美國能源部的工程指南未標示出版年。',
         *[('ref',*row) for row in refs],
         sub('資料歸屬與改作範圍'),
-        'Miller 等人與 BUDS Lab 提供 BDG2。資料擷取、時間對齊、切分及人工擾動等改作沿用 CC BY-SA 4.0。版本 9b97ccbe9009，完整識別與檔案雜湊見 download.py。')
+        'Miller 等人與 BUDS Lab 提供 BDG2。資料擷取、時間對齊、切分及人工擾動等改作沿用 CC BY-SA 4.0。版本 9b97ccbe9009，完整識別與檔案雜湊見 src/download.py。')
     if final:
         page('DIC3   /   專題解析     01   /   02','從提案到實作，哪些承諾能核對？',
             'Energy Detective　建築用電異常調查 AI Agent',
@@ -216,12 +216,12 @@ def plan(final):
             call('判讀時先看白皮書第 10 頁，再看第 15 頁。前者可逐步重算事件，後者檢查建議是否回答問題。兩者需要不同的證據。'))
         page('DIC3   /   專題解析     02   /   02','把設計說明轉成可測試的流程',
             'DIC3 要求以 OpenSpec 整理工作流程。本案從 DESIGN.md 定義模組與資料流，將輸入、例外、輸出及評估條件寫成 12 項需求與 12 個場景。規格可通過格式驗證，功能則由程式測試與實際回放核對。',
-            table([19,39,42],[['查核環節','行為與停止條件','本機如何驗證'],['選資料','固定版本，按時間切分。不能用測試值決定基準。','analysis_energy.py 的 fit 搭配 test_time_split，改變測試值後擬合結果相同。'],['處理缺口','電表不足九成時停止，只有氣象不足時繼續用電分析。','用 Demo.html 比較「缺測過多」與「缺少天氣」。'],['選工具','先取得事件，再決定是否查氣溫。拒絕未登錄工具與越界要求。','agent.py 的 investigate。案例 C08 驗證重試，C09 驗證工具入口。'],['核對數字','用相同情境和期間重算事件，再比對報告各欄位。','verify_source 及兩輪各 36 份事件紀錄。五項刻意置錯均被擋下。'],['核對建議','檢驗輸出是否符合問題，介面提醒不得改寫原始選擇。','evaluate.py 的 passed。C01 兩個模型組都選 meter，三次皆失分。']],10.5),
+            table([19,39,42],[['查核環節','行為與停止條件','本機如何驗證'],['選資料','固定版本，按時間切分。不能用測試值決定基準。','由 test_time_split 驗證 src/analysis_energy.py 的 fit。'],['處理缺口','電表不足九成時停止，只有氣象不足時繼續用電分析。','用 demo/Demo.html 比較「缺測過多」與「缺少天氣」。'],['選工具','先取得事件，再決定是否查氣溫。拒絕未登錄工具與越界要求。','src/agent.py 的 investigate。案例 C08 驗證重試，C09 驗證工具入口。'],['核對數字','用相同情境和期間重算事件，再比對報告各欄位。','verify_source 及兩輪各 36 份事件紀錄。五項刻意置錯均被擋下。'],['核對建議','檢驗輸出是否符合問題，介面提醒不得改寫原始選擇。','src/evaluate.py 的 passed。C01 兩個模型組都選 meter，三次皆失分。']],10.5),
             sub('哪些限制會影響實際採用？'),
             '原定種子命中 9 件，等於 100 次測試中的最高值。若現場採用相同門檻，仍需在新時段記錄漏失和查核負擔。測試案例的失分也受評分條件影響，固定模板在 C01 靠排程建議通過，未解決所有語意問題。',
             sub('接手者優先驗證的兩件事'),
             '先請兩位審閱者在不知道流程名稱的情況下獨立判斷建議是否切題，再用場地預約、設備分表及工單確認原因。兩項工作都尚未完成，現有數據不能用來估計實際節電量。',
-            call('查閱路徑　README.md、DESIGN.md、openspec、test_project.py 和 results。原始實驗與複驗分開保存。'))
+            call('交接順序　先讀 README.md 與 DESIGN.md，再看 src、tests 和 results。'))
         page('研究全圖   /   INFOGRAPHIC','一張圖讀懂晚間用電調查',
             fig('Infographic','Energy Detective　建築用電異常調查 AI Agent。A4 橫式資訊圖表。'))
     assert len(pages)==(24 if final else 17)

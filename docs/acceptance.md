@@ -14,7 +14,7 @@
 
 交付 ZIP 第一層有 5 份成果與 1 個「專案程式與文件」資料夾。其中的 `README.md` 提供操作方式和檔案索引，`DESIGN.md` 說明系統設計。檔案上的中文名稱與編號僅供辨識，兩種提案格式共用 04。
 
-提案階段另需簡報。完整建置後可在 `.media/review/Proposal.pptx` 取得該版本。下表如列提案簡報及逐字稿頁碼，均指本機建置的校稿資料。期末使用的操作畫面已內嵌於 Final.pptx 與 Final.mp4，互動程式入口為 [Demo.html](../Demo.html)。
+提案階段另需簡報。完整建置後可在 `.media/review/Proposal.pptx` 取得該版本。下表如列提案簡報及逐字稿頁碼，均指本機建置的校稿資料。期末使用的操作畫面已內嵌於 Final.pptx 與 Final.mp4，互動程式入口為 [Demo.html](../demo/Demo.html)。
 
 ## 課程依據與解讀
 
@@ -48,7 +48,7 @@
 
 | 項目 | 本機證據 | 狀態 |
 |---|---|---|
-| 程式、資料、安裝與測試 | 根目錄 Python、[資料字典](../DESIGN.md)、results、download.py、test_project.py | 可離線執行測試。原始 CSV 採固定來源與雜湊 |
+| 程式、資料、安裝與測試 | [核心程式](../src/)、[資料來源](../data/README.md)、[測試](../tests/)、[實驗與結果](../results/REPORT.md) | 可離線執行測試。原始 CSV 採固定來源與雜湊 |
 | 技術白皮書 | [Report.pdf](../deliverables/Report.pdf) | 共 25 頁。正文 1–16 頁、佐證與來源 17–22 頁、DIC3 專題解析 23–24 頁、橫式資訊圖表 25 頁 |
 | Final PPT | [Final.pptx](../deliverables/Final.pptx)，第 12 頁嵌入展示 | 23 頁，超過 20 頁 |
 | 完整簡報與 Demo | [Final.mp4](../deliverables/Final.mp4) 內含中文字幕。逐頁講稿見簡報備忘稿 | 本機 12 分鐘，05:15–06:45 為操作展示。YouTube 仍須發布 |

@@ -2,10 +2,10 @@
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-from agent import T, B, D, Q, SCENARIOS, investigate, series, read, review_action
+from . import ROOT
+from .agent import T, B, D, Q, SCENARIOS, investigate, series, read, review_action
 
-dest = Path('Demo.html')
+dest = ROOT / 'demo' / 'Demo.html'
 
 
 def build():
@@ -19,7 +19,7 @@ def build():
         reports.append(r)
     state = dict(time=T, base=B, q=Q, building=D['building'], reports=reports,
                  source=D['source'], **{name:series(name) for name in SCENARIOS if name!='flat'})
-    src = Path('assets/dashboard.html').read_text(encoding='utf8')
+    src = (ROOT / 'assets' / 'dashboard.html').read_text(encoding='utf8')
     payload = json.dumps(state,ensure_ascii=False,allow_nan=False).replace('<',r'\u003c')
     dest.parent.mkdir(exist_ok=True)
     dest.write_text(src.replace('/*STATE*/',payload), encoding='utf8', newline='\n')

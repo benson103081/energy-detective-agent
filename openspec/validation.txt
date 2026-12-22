@@ -3,5 +3,5 @@ OpenSpec CLI: 2.0.0
 Command: openspec validate energy-investigation-workflow --strict
 Result: Change 'energy-investigation-workflow' is valid
 Scope: 12 requirements and 12 scenarios. Format validation only.
-Functional evidence: test_project.py, results/replication.json, results/REPORT.md
+Functional evidence: tests/test_project.py, tests/test_handover.py, results/replication.json, results/REPORT.md
 Outstanding: independent human review, operational ground truth and energy savings verification.

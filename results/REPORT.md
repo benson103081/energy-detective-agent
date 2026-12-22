@@ -66,6 +66,12 @@ MAE 在相同有效點計算。以未四捨五入的數值求 `1 − MAE(B1)/MAE
 
 [replication.json](replication.json) 記錄模型識別、程式和輸入 SHA-256、UTC 起訖及逐次輸出。以相同案例和模型重跑，新增原始序列核對，未更動 C01 判分，UI 補充提醒不改分。每組通過仍為 30、27、27 次。兩個模型組詞元數為 1,524、2,208，平均秒數約 0.154、0.410，兩輪皆未使用備援。相同題目重跑不增加獨立案例數。
 
+### 如何核對當時的程式
+
+複驗紀錄中的三個程式路徑指向整理目錄前的[實驗版本](https://github.com/benson103081/energy-detective-agent/tree/6c774b17add5f378767fdd75d9f35058b50c6c02)。為了讓離線環境也能核對結果，`provenance/` 保留當時的[代理人](provenance/agent.py.txt)、[分析程式](provenance/analysis_energy.py.txt)和[評估程式](provenance/evaluate.py.txt)原始位元組。這三個文字檔僅供查核。
+
+[複驗測試](../tests/test_project.py)用原始雜湊值核對三份快照、樣本及主分析資料。現在的執行入口是 [src/evaluate.py](../src/evaluate.py)，新一輪輸出會記錄本次使用的 `src/` 路徑與雜湊值，並與前兩輪結果分開保存。
+
 ## RQ3　證據能抓到什麼錯誤？
 
 原始 [checks.json](checks.json) 的 ID、建築、單位、起始時間和偏差五種置錯皆遭拒絕。原始程式使用登錄副本比對。複驗另以相同情境的完整查詢區間重建事件和數字，測試兩輪各 36 份有事件的報告。結構正確無法排除偏題，C01 即為反例。

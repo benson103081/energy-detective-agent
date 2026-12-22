@@ -10,3 +10,4 @@
 # Preserve the archived experiment inputs and upstream license byte for byte.
 results/*.json -text
 results/LICENSE -text
+results/provenance/*.txt -text
